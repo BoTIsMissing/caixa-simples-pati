@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+data
+backups
+node_modules
+tests

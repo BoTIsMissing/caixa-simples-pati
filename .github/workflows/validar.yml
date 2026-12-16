@@ -1,0 +1,66 @@
+name: Validar sistema e container
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: caixa_test
+          POSTGRES_PASSWORD: teste-local-ci
+          POSTGRES_DB: caixa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U caixa_test -d caixa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar PHP para os testes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-pgsql php-sqlite3
+          php --version
+          node --version
+
+      - name: Testar SQLite, PostgreSQL e importação
+        env:
+          TEST_DATABASE_URL: postgresql://caixa_test:teste-local-ci@127.0.0.1:5432/caixa_test?sslmode=disable
+        run: node tests/integration.mjs
+
+      - name: Construir container de produção
+        run: docker build --tag caixa:ci .
+
+      - name: Verificar inicialização e acesso no container
+        run: |
+          docker run -d --name caixa-ci --network host \
+            -e DATABASE_URL='postgresql://caixa_test:teste-local-ci@127.0.0.1:5432/caixa_test?sslmode=disable' \
+            -e APP_USER=caixa \
+            -e APP_PASSWORD=senha-apenas-para-ci \
+            caixa:ci
+          curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1/health.php
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/api.php?rota=produtos)" = 401
+          curl --fail --user caixa:senha-apenas-para-ci http://127.0.0.1/ -o /dev/null
+          curl --fail --user caixa:senha-apenas-para-ci 'http://127.0.0.1/api.php?rota=produtos'
+          test "$(curl -s --user caixa:senha-apenas-para-ci -o /dev/null -w '%{http_code}' http://127.0.0.1/database.php)" = 403
+          test "$(curl -s --user caixa:senha-apenas-para-ci -o /dev/null -w '%{http_code}' http://127.0.0.1/scripts/setup.php)" = 403
+
+      - name: Mostrar logs do container em caso de falha
+        if: failure()
+        run: docker logs caixa-ci || true

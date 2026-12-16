@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sistema de Vendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #1D9E75;
+    --verde-esc: #0F6E56;
+    --verde-bg: #E1F5EE;
+    --verde-text: #085041;
+    --vermelho: #E24B4A;
+    --vermelho-esc: #A32D2D;
+    --vermelho-bg: #FCEBEB;
+    --fundo: #F4F3EF;
+    --fundo2: #ECEAE4;
+    --branco: #FFFFFF;
+    --borda: rgba(0,0,0,0.10);
+    --borda2: rgba(0,0,0,0.18);
+    --texto: #1a1a18;
+    --texto2: #6b6b67;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --sombra: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  .topbar {
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--sombra);
+  }
+  .topbar-logo {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--verde-esc);
+    margin-right: 16px;
+    letter-spacing: -.3px;
+  }
+  .nav-btn {
+    padding: 7px 18px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--texto2);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .nav-btn:hover { background: var(--fundo); color: var(--texto); }
+  .nav-btn.ativo { background: var(--verde-bg); color: var(--verde-esc); border-color: rgba(29,158,117,0.3); }
+
+  /* TELAS */
+  .app { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  .screen { display: none; }
+  .screen.ativo { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--sombra);
+  }
+  .card-titulo {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 14px;
+  }
+
+  /* GRID CAIXA */
+  .grid-caixa {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .grid-caixa { grid-template-columns: 1fr; }
+  }
+
+  /* TABS CATEGORIA */
+  .tabs-cat { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-cat {
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--borda2);
+    background: var(--fundo);
+    color: var(--texto2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab-cat:hover { background: var(--fundo2); }
+  .tab-cat.ativo { background: var(--verde); color: #fff; border-color: var(--verde); }
+
+  /* GRID PRODUTOS */
+  .grid-produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .prod-btn {
+    padding: 14px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--borda);
+    background: var(--fundo);
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .prod-btn:hover { border-color: var(--verde); background: var(--verde-bg); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29,158,117,0.15); }
+  .prod-btn:active { transform: scale(.97); }
+  .prod-btn .cat-pill {
+    display: inline-block;
+    font-size: 10px;
+    background: var(--fundo2);
+    color: var(--texto2);
+    border-radius: 99px;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: .3px;
+  }
+  .prod-btn .nome { font-weight: 600; font-size: 13px; color: var(--texto); margin-bottom: 4px; line-height: 1.3; }
+  .prod-btn .preco { font-size: 14px; color: var(--verde-esc); font-weight: 600; font-family: 'DM Mono', monospace; }
+
+  /* PEDIDO */
+  .pedido-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--fundo2);
+    font-size: 14px;
+  }
+  .pedido-item:last-child { border-bottom: none; }
+  .pedido-nome { flex: 1; font-weight: 500; color: var(--texto); line-height: 1.3; }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--borda2);
+    background: var(--fundo);
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    color: var(--texto);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .1s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .qty-btn:hover { background: var(--fundo2); }
+  .qty { min-width: 22px; text-align: center; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .item-total { min-width: 64px; text-align: right; color: var(--verde-esc); font-weight: 600; font-family: 'DM Mono', monospace; font-size: 13px; }
+  .rem-btn { background: none; border: none; color: var(--vermelho); cursor: pointer; font-size: 18px; padding: 0 2px; line-height: 1; }
+
+  .total-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0 10px;
+    border-top: 2px solid var(--fundo2);
+    margin-top: 4px;
+  }
+  .total-label { font-size: 13px; color: var(--texto2); font-weight: 500; }
+  .total-val { font-size: 24px; font-weight: 600; color: var(--verde-esc); font-family: 'DM Mono', monospace; }
+
+  /* BOTÕES */
+  .btn {
+    display: block; width: 100%;
+    padding: 13px;
+    border-radius: var(--radius);
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+    text-align: center;
+  }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn-verde:hover { background: var(--verde-esc); }
+  .btn-verde:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-cinza { background: var(--fundo2); color: var(--texto2); margin-top: 8px; }
+  .btn-cinza:hover { background: var(--borda2); }
+  .btn-sm {
+    padding: 7px 14px; font-size: 13px; font-weight: 500;
+    border-radius: var(--radius); border: 1px solid var(--borda2);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+  }
+  .btn-sm-verde { background: var(--verde-bg); color: var(--verde-esc); border-color: rgba(29,158,117,.3); }
+  .btn-sm-verde:hover { background: var(--verde); color: #fff; }
+  .btn-sm-vermelho { background: var(--vermelho-bg); color: var(--vermelho-esc); border-color: rgba(226,75,74,.3); }
+  .btn-sm-vermelho:hover { background: var(--vermelho); color: #fff; }
+  .btn-inline { display: inline-block; width: auto; }
+
+  /* MÉTRICAS */
+  .grid-metricas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1rem; }
+  .metrica {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    text-align: center;
+    box-shadow: var(--sombra);
+  }
+  .metrica-label { font-size: 12px; color: var(--texto2); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+  .metrica-val { font-size: 22px; font-weight: 600; color: var(--verde-esc); font-family: 'DM Mono', monospace; }
+
+  /* TABELA VENDAS */
+  .venda-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--fundo2);
+    font-size: 14px;
+  }
+  .venda-row:last-child { border-bottom: none; }
+  .venda-num { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--texto2); min-width: 36px; font-size: 13px; }
+  .venda-hora { color: var(--texto2); font-size: 12px; min-width: 100px; padding-top: 2px; }
+  .venda-info { flex: 1; }
+  .venda-itens { color: var(--texto); line-height: 1.5; }
+  .pag-badge {
+    display: inline-block; font-size: 11px; padding: 2px 10px;
+    border-radius: 99px; font-weight: 600; margin-top: 4px;
+    background: var(--verde-bg); color: var(--verde-esc);
+  }
+  .venda-val { font-weight: 600; color: var(--verde-esc); font-family: 'DM Mono', monospace; min-width: 80px; text-align: right; }
+  .venda-acoes { display: flex; gap: 6px; }
+
+  /* FILTROS */
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+
+  /* CADASTRO PRODUTO */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 13px; font-weight: 500; color: var(--texto2); }
+  input[type=text], input[type=number], select, textarea {
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--borda2);
+    background: var(--branco);
+    color: var(--texto);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color .15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(29,158,117,.12); }
+
+  /* LISTA PRODUTOS */
+  .prod-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 0; border-bottom: 1px solid var(--fundo2); font-size: 14px;
+  }
+  .prod-row:last-child { border-bottom: none; }
+  .prod-row-nome { flex: 1; font-weight: 500; }
+  .prod-row-cat { font-size: 12px; color: var(--texto2); min-width: 80px; }
+  .prod-row-preco { color: var(--verde-esc); font-weight: 600; font-family: 'DM Mono', monospace; min-width: 70px; text-align: right; }
+  .prod-row-acoes { display: flex; gap: 6px; }
+
+  /* MODAL */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200; align-items: center; justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .overlay.aberto { display: flex; }
+  .modal {
+    background: var(--branco);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    width: 380px; max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: popIn .2s ease;
+  }
+  @keyframes popIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-titulo { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--texto2); margin-bottom: 16px; }
+
+  /* OPÇÕES PAGAMENTO */
+  .pag-opt {
+    padding: 13px 16px; border-radius: var(--radius);
+    border: 1px solid var(--borda);
+    cursor: pointer; margin-bottom: 8px; transition: all .15s;
+    font-size: 15px; font-weight: 500; color: var(--texto);
+    background: var(--fundo);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pag-opt:hover { border-color: var(--verde); background: var(--verde-bg); }
+  .pag-opt.sel { border-color: var(--verde); background: var(--verde-bg); color: var(--verde-esc); }
+  .modal-acoes { display: flex; gap: 8px; margin-top: 16px; }
+  .modal-acoes .btn { margin: 0; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--texto2); font-size: 14px; }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--texto); color: #fff;
+    padding: 12px 20px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    z-index: 999; opacity: 0; transform: translateY(10px);
+    transition: all .25s;
+    max-width: 320px;
+  }
+  .toast.verde { background: var(--verde-esc); }
+  .toast.vermelho { background: var(--vermelho-esc); }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* LOADER */
+  .loading { text-align: center; padding: 2rem; color: var(--texto2); font-size: 14px; }
+  .spinner {
+    display: inline-block; width: 20px; height: 20px;
+    border: 2px solid var(--borda2); border-top-color: var(--verde);
+    border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sep { height: 1px; background: var(--fundo2); margin: 16px 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 600; }
+
+  /* MAIS VENDIDOS */
+  .mv-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--fundo2); font-size: 14px; }
+  .mv-row:last-child { border-bottom: none; }
+  .mv-pos { font-family: 'DM Mono', monospace; font-weight: 600; color: var(--texto2); min-width: 24px; }
+  .mv-nome { flex: 1; font-weight: 500; }
+  .mv-qtd { color: var(--texto2); font-size: 13px; }
+  .mv-val { color: var(--verde-esc); font-weight: 600; font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="topbar-logo">🏪 Caixa</span>
+  <button class="nav-btn ativo" onclick="showScreen('caixa', this)">🛒 Caixa</button>
+  <button class="nav-btn" onclick="showScreen('vendas', this)">📋 Vendas</button>
+  <button class="nav-btn" onclick="showScreen('relatorio', this)">📊 Relatório</button>
+  <button class="nav-btn" onclick="showScreen('produtos', this)">⚙️ Produtos</button>
+</nav>
+
+<div class="app">
+
+  <!-- ========== TELA CAIXA ========== -->
+  <div id="screen-caixa" class="screen ativo">
+    <div class="grid-caixa">
+
+      <div>
+        <div class="card">
+          <div class="card-titulo">Produtos</div>
+          <div class="tabs-cat" id="tabs-cat">
+            <div class="loading"><span class="spinner"></span>Carregando...</div>
+          </div>
+          <div id="grid-produtos" class="grid-produtos"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-titulo">Pedido atual</div>
+          <div id="pedido-lista">
+            <div class="empty"><div class="empty-icon">🛒</div>Nenhum item adicionado</div>
+          </div>
+          <div class="total-bar">
+            <span class="total-label">Total</span>
+            <span class="total-val" id="total-val">R$ 0,00</span>
+          </div>
+          <button class="btn btn-verde" id="btn-cobrar" onclick="abrirPagamento()" disabled>Cobrar</button>
+          <button class="btn btn-cinza" onclick="cancelarPedido()">Cancelar pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TELA VENDAS ========== -->
+  <div id="screen-vendas" class="screen">
+    <div class="grid-metricas" id="metricas-vendas"></div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="card-titulo" style="margin:0">Histórico de vendas</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="filtros" style="margin:0">
+            <button class="tab-cat ativo" onclick="carregarVendas('hoje', this)">Hoje</button>
+            <button class="tab-cat" onclick="carregarVendas('semana', this)">7 dias</button>
+            <button class="tab-cat" onclick="carregarVendas('mes', this)">Este mês</button>
+            <button class="tab-cat" onclick="carregarVendas('tudo', this)">Tudo</button>
+          </div>
+          <button class="btn-sm btn-sm-vermelho" onclick="confirmarLimpar()">Limpar</button>
+        </div>
+      </div>
+      <div id="lista-vendas">
+        <div class="loading"><span class="spinner"></span>Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TELA RELATÓRIO ========== -->
+  <div id="screen-relatorio" class="screen">
+    <div id="relatorio-content">
+      <div class="loading"><span class="spinner"></span>Carregando...</div>
+    </div>
+  </div>
+
+  <!-- ========== TELA PRODUTOS ========== -->
+  <div id="screen-produtos" class="screen">
+    <div class="card">
+      <div class="card-titulo">Adicionar produto</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome do produto</label>
+          <input type="text" id="np-nome" placeholder="Ex: Coca-Cola 350ml" />
+        </div>
+        <div class="form-group">
+          <label>Preço (R$)</label>
+          <input type="number" id="np-preco" placeholder="0.00" step="0.01" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="np-cat">
+            <option value="Bebidas">Bebidas</option>
+            <option value="Comidas">Comidas</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-verde btn-inline" style="margin-top:14px;width:auto;padding:11px 28px;" onclick="adicionarProduto()">
+        + Adicionar produto
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-titulo">Produtos cadastrados</div>
+      <div id="lista-produtos">
+        <div class="loading"><span class="spinner"></span>Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="overlay" id="modal-pag">
+  <div class="modal">
+    <div class="modal-titulo">Forma de pagamento</div>
+    <div class="modal-sub">Total: <strong id="modal-total-val"></strong></div>
+
+    <div class="pag-opt" onclick="selPag(this, 'Dinheiro')">💵 Dinheiro</div>
+    <div class="pag-opt" onclick="selPag(this, 'Cartão de crédito')">💳 Cartão de crédito</div>
+    <div class="pag-opt" onclick="selPag(this, 'Cartão de débito')">💳 Cartão de débito</div>
+    <div class="pag-opt" onclick="selPag(this, 'Pix')">📱 Pix</div>
+
+    <div class="form-group" style="margin-top:10px;">
+      <label>Observação (opcional)</label>
+      <input type="text" id="obs-venda" placeholder="Ex: mesa 3, nome do cliente..." />
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn btn-cinza" onclick="fecharModal('modal-pag')">Cancelar</button>
+      <button class="btn btn-verde" id="btn-confirmar" onclick="confirmarVenda()" disabled>Confirmar venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR PRODUTO -->
+<div class="overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-titulo">Editar produto</div>
+    <input type="hidden" id="edit-id" />
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Nome</label>
+      <input type="text" id="edit-nome" />
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Preço (R$)</label>
+        <input type="number" id="edit-preco" step="0.01" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="edit-cat">
+          <option value="Bebidas">Bebidas</option>
+          <option value="Comidas">Comidas</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-acoes" style="margin-top:16px;">
+      <button class="btn btn-cinza" onclick="fecharModal('modal-edit')">Cancelar</button>
+      <button class="btn btn-verde" onclick="salvarEdicao()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'api.php';
+let produtos = [], pedido = [], pagSel = '', filtroAtual = 'hoje', catAtiva = 'Todas';
+
+// ============ UTILITÁRIOS ============
+
+function fmt(v) {
+  return 'R$ ' + parseFloat(v).toFixed(2).replace('.', ',');
+}
+
+function toast(msg, tipo = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + tipo + ' show';
+  setTimeout(() => el.className = 'toast', 2800);
+}
+
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('aberto');
+}
+
+async function api(rota, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const url = `${API}?rota=${rota}`;
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error('Erro ' + res.status);
+  return res.json();
+}
+
+// ============ NAVEGAÇÃO ============
+
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('ativo'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('ativo'));
+  document.getElementById('screen-' + id).classList.add('ativo');
+  if (btn) btn.classList.add('ativo');
+  if (id === 'vendas') carregarVendas(filtroAtual);
+  if (id === 'relatorio') carregarRelatorio();
+  if (id === 'produtos') carregarProdutos();
+}
+
+// ============ CAIXA ============
+
+async function carregarProdutosCaixa() {
+  try {
+    produtos = await api('produtos');
+    renderTabs();
+    renderGrid();
+  } catch(e) {
+    document.getElementById('tabs-cat').innerHTML = '<span style="color:var(--vermelho);font-size:13px;">Erro ao carregar. Verifique a API.</span>';
+  }
+}
+
+function renderTabs() {
+  const cats = ['Todas', ...new Set(produtos.map(p => p.categoria))];
+  const el = document.getElementById('tabs-cat');
+  el.innerHTML = cats.map(c =>
+    `<button class="tab-cat${c === catAtiva ? ' ativo' : ''}" onclick="catAtiva='${c}';renderGrid();atualizarTabs(this)">${c}</button>`
+  ).join('');
+}
+
+function atualizarTabs(btn) {
+  document.querySelectorAll('.tab-cat').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+}
+
+function renderGrid() {
+  const filtrados = catAtiva === 'Todas' ? produtos : produtos.filter(p => p.categoria === catAtiva);
+  const el = document.getElementById('grid-produtos');
+  if (!filtrados.length) {
+    el.innerHTML = '<div class="empty">Nenhum produto nesta categoria</div>';
+    return;
+  }
+  el.innerHTML = filtrados.map(p =>
+    `<button class="prod-btn" onclick="addItem(${p.id}, '${escHtml(p.nome)}', ${p.preco})">
+      <div class="cat-pill">${escHtml(p.categoria)}</div>
+      <div class="nome">${escHtml(p.nome)}</div>
+      <div class="preco">${fmt(p.preco)}</div>
+    </button>`
+  ).join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function addItem(id, nome, preco) {
+  const ex = pedido.find(x => x.id === id);
+  if (ex) ex.qty++;
+  else pedido.push({ id, nome, preco: parseFloat(preco), qty: 1 });
+  renderPedido();
+}
+
+function renderPedido() {
+  const el = document.getElementById('pedido-lista');
+  if (!pedido.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🛒</div>Nenhum item adicionado</div>';
+  } else {
+    el.innerHTML = pedido.map((it, i) =>
+      `<div class="pedido-item">
+        <span class="pedido-nome">${escHtml(it.nome)}</span>
+        <button class="qty-btn" onclick="chgQty(${i}, -1)">−</button>
+        <span class="qty">${it.qty}</span>
+        <button class="qty-btn" onclick="chgQty(${i}, 1)">+</button>
+        <span class="item-total">${fmt(it.preco * it.qty)}</span>
+        <button class="rem-btn" onclick="remItem(${i})" title="Remover">×</button>
+      </div>`
+    ).join('');
+  }
+  const tot = pedido.reduce((s, it) => s + it.preco * it.qty, 0);
+  document.getElementById('total-val').textContent = fmt(tot);
+  const btn = document.getElementById('btn-cobrar');
+  btn.disabled = !pedido.length;
+}
+
+function chgQty(i, d) {
+  pedido[i].qty += d;
+  if (pedido[i].qty <= 0) pedido.splice(i, 1);
+  renderPedido();
+}
+function remItem(i) { pedido.splice(i, 1); renderPedido(); }
+function cancelarPedido() {
+  if (!pedido.length || confirm('Cancelar o pedido atual?')) {
+    pedido = [];
+    renderPedido();
+  }
+}
+
+// ============ PAGAMENTO ============
+
+function abrirPagamento() {
+  const tot = pedido.reduce((s, it) => s + it.preco * it.qty, 0);
+  document.getElementById('modal-total-val').textContent = fmt(tot);
+  document.querySelectorAll('.pag-opt').forEach(e => e.classList.remove('sel'));
+  document.getElementById('obs-venda').value = '';
+  pagSel = '';
+  document.getElementById('btn-confirmar').disabled = true;
+  document.getElementById('modal-pag').classList.add('aberto');
+}
+
+function selPag(el, p) {
+  pagSel = p;
+  document.querySelectorAll('.pag-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('btn-confirmar').disabled = false;
+}
+
+async function confirmarVenda() {
+  if (!pagSel) return;
+  const btn = document.getElementById('btn-confirmar');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const itens = pedido.map(it => ({
+    produto_nome: it.nome,
+    preco_unitario: it.preco,
+    quantidade: it.qty
+  }));
+  const obs = document.getElementById('obs-venda').value;
+  try {
+    const res = await api('vendas', 'POST', { itens, pagamento: pagSel, observacao: obs });
+    fecharModal('modal-pag');
+    pedido = [];
+    renderPedido();
+    toast('✅ Venda registrada! ' + fmt(res.total), 'verde');
+  } catch(e) {
+    toast('Erro ao registrar venda.', 'vermelho');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ============ VENDAS ============
+
+async function carregarVendas(filtro, btn) {
+  filtroAtual = filtro;
+  if (btn) {
+    document.querySelectorAll('#screen-vendas .tab-cat').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+  }
+  document.getElementById('lista-vendas').innerHTML = '<div class="loading"><span class="spinner"></span>Carregando...</div>';
+  try {
+    const data = await api(`vendas&filtro=${filtro}`);
+    renderMetricas(data.resumo);
+    renderVendas(data.vendas);
+  } catch(e) {
+    document.getElementById('lista-vendas').innerHTML = '<div class="empty">Erro ao carregar vendas.</div>';
+  }
+}
+
+function renderMetricas(r) {
+  document.getElementById('metricas-vendas').innerHTML = `
+    <div class="metrica"><div class="metrica-label">Vendas</div><div class="metrica-val">${r.quantidade}</div></div>
+    <div class="metrica"><div class="metrica-label">Total</div><div class="metrica-val">${fmt(r.total)}</div></div>
+    <div class="metrica"><div class="metrica-label">Ticket médio</div><div class="metrica-val">${fmt(r.ticket_medio)}</div></div>
+  `;
+}
+
+function renderVendas(vendas) {
+  const el = document.getElementById('lista-vendas');
+  if (!vendas.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>Nenhuma venda no período</div>';
+    return;
+  }
+  el.innerHTML = vendas.map(v => {
+    const itensStr = v.itens.map(i => `${i.quantidade}x ${i.produto_nome}`).join(', ');
+    return `<div class="venda-row">
+      <span class="venda-num">#${v.id}</span>
+      <span class="venda-hora">${v.criado_em}</span>
+      <div class="venda-info">
+        <div class="venda-itens">${escHtml(itensStr)}</div>
+        <span class="pag-badge">${escHtml(v.pagamento)}</span>
+        ${v.observacao ? `<span style="font-size:12px;color:var(--texto2);margin-left:6px;">${escHtml(v.observacao)}</span>` : ''}
+      </div>
+      <span class="venda-val">${fmt(v.total)}</span>
+      <div class="venda-acoes">
+        <button class="btn-sm btn-sm-vermelho" onclick="excluirVenda(${v.id})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function excluirVenda(id) {
+  if (!confirm('Excluir esta venda?')) return;
+  try {
+    await api('vendas', 'DELETE', { id });
+    toast('Venda excluída.', '');
+    carregarVendas(filtroAtual);
+  } catch(e) {
+    toast('Erro ao excluir.', 'vermelho');
+  }
+}
+
+async function confirmarLimpar() {
+  if (!confirm('Apagar TODO o histórico de vendas?\nEsta ação não pode ser desfeita.')) return;
+  try {
+    await api('vendas', 'DELETE', { tudo: true });
+    toast('Histórico apagado.', '');
+    carregarVendas(filtroAtual);
+  } catch(e) {
+    toast('Erro.', 'vermelho');
+  }
+}
+
+// ============ RELATÓRIO ============
+
+async function carregarRelatorio() {
+  document.getElementById('relatorio-content').innerHTML = '<div class="loading"><span class="spinner"></span>Carregando...</div>';
+  try {
+    const data = await api('relatorio');
+    let html = '';
+
+    html += `<div class="card">
+      <div class="card-titulo">Por forma de pagamento — hoje</div>`;
+    if (!data.por_pagamento.length) {
+      html += '<div class="empty">Sem vendas hoje</div>';
+    } else {
+      html += data.por_pagamento.map(p =>
+        `<div class="mv-row">
+          <span class="mv-nome">${escHtml(p.pagamento)}</span>
+          <span class="mv-qtd">${p.qtd} venda${p.qtd > 1 ? 's' : ''}</span>
+          <span class="mv-val">${fmt(p.total)}</span>
+        </div>`
+      ).join('');
+    }
+    html += `</div>`;
+
+    html += `<div class="card">
+      <div class="card-titulo">Produtos mais vendidos — hoje</div>`;
+    if (!data.mais_vendidos.length) {
+      html += '<div class="empty">Sem dados hoje</div>';
+    } else {
+      html += data.mais_vendidos.map((p, i) =>
+        `<div class="mv-row">
+          <span class="mv-pos">${i + 1}.</span>
+          <span class="mv-nome">${escHtml(p.produto_nome)}</span>
+          <span class="mv-qtd">${p.qtd_vendida} un.</span>
+          <span class="mv-val">${fmt(p.receita)}</span>
+        </div>`
+      ).join('');
+    }
+    html += `</div>`;
+
+    document.getElementById('relatorio-content').innerHTML = html;
+  } catch(e) {
+    document.getElementById('relatorio-content').innerHTML = '<div class="empty">Erro ao carregar relatório.</div>';
+  }
+}
+
+// ============ PRODUTOS (GERENCIAR) ============
+
+async function carregarProdutos() {
+  document.getElementById('lista-produtos').innerHTML = '<div class="loading"><span class="spinner"></span>Carregando...</div>';
+  try {
+    const data = await api('produtos');
+    produtos = data;
+    renderListaProdutos();
+    renderTabs();
+    renderGrid();
+  } catch(e) {
+    document.getElementById('lista-produtos').innerHTML = '<div class="empty">Erro ao carregar produtos.</div>';
+  }
+}
+
+function renderListaProdutos() {
+  const el = document.getElementById('lista-produtos');
+  if (!produtos.length) {
+    el.innerHTML = '<div class="empty">Nenhum produto cadastrado</div>';
+    return;
+  }
+  el.innerHTML = produtos.map(p =>
+    `<div class="prod-row">
+      <span class="prod-row-nome">${escHtml(p.nome)}</span>
+      <span class="prod-row-cat">${escHtml(p.categoria)}</span>
+      <span class="prod-row-preco">${fmt(p.preco)}</span>
+      <div class="prod-row-acoes">
+        <button class="btn-sm btn-sm-verde" onclick="abrirEdit(${p.id}, '${escHtml(p.nome)}', ${p.preco}, '${escHtml(p.categoria)}')">Editar</button>
+        <button class="btn-sm btn-sm-vermelho" onclick="removerProduto(${p.id}, '${escHtml(p.nome)}')">Remover</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+async function adicionarProduto() {
+  const nome = document.getElementById('np-nome').value.trim();
+  const preco = parseFloat(document.getElementById('np-preco').value);
+  const cat = document.getElementById('np-cat').value;
+  if (!nome || isNaN(preco) || preco < 0) {
+    toast('Preencha nome e preço corretamente.', 'vermelho');
+    return;
+  }
+  try {
+    await api('produtos', 'POST', { nome, preco, categoria: cat });
+    document.getElementById('np-nome').value = '';
+    document.getElementById('np-preco').value = '';
+    toast('Produto adicionado!', 'verde');
+    carregarProdutos();
+  } catch(e) {
+    toast('Erro ao adicionar.', 'vermelho');
+  }
+}
+
+function abrirEdit(id, nome, preco, cat) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-nome').value = nome;
+  document.getElementById('edit-preco').value = preco;
+  document.getElementById('edit-cat').value = cat;
+  document.getElementById('modal-edit').classList.add('aberto');
+}
+
+async function salvarEdicao() {
+  const id = document.getElementById('edit-id').value;
+  const nome = document.getElementById('edit-nome').value.trim();
+  const preco = parseFloat(document.getElementById('edit-preco').value);
+  const cat = document.getElementById('edit-cat').value;
+  if (!nome || isNaN(preco) || preco < 0) {
+    toast('Preencha os campos corretamente.', 'vermelho');
+    return;
+  }
+  try {
+    await api('produtos', 'PUT', { id, nome, preco, categoria: cat });
+    fecharModal('modal-edit');
+    toast('Produto atualizado!', 'verde');
+    carregarProdutos();
+  } catch(e) {
+    toast('Erro ao atualizar.', 'vermelho');
+  }
+}
+
+async function removerProduto(id, nome) {
+  if (!confirm(`Remover "${nome}"?`)) return;
+  try {
+    await api('produtos', 'DELETE', { id });
+    toast('Produto removido.', '');
+    carregarProdutos();
+  } catch(e) {
+    toast('Erro ao remover.', 'vermelho');
+  }
+}
+
+// ============ INIT ============
+carregarProdutosCaixa();
+</script>
+</body>
+</html>
