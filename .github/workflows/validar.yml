@@ -50,16 +50,12 @@ jobs:
         run: |
           docker run -d --name caixa-ci --network host \
             -e DATABASE_URL='postgresql://caixa_test:teste-local-ci@127.0.0.1:5432/caixa_test?sslmode=disable' \
-            -e APP_USER=caixa \
-            -e APP_PASSWORD=senha-apenas-para-ci \
             caixa:ci
           curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1/health.php
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/)" = 401
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/api.php?rota=produtos)" = 401
-          curl --fail --user caixa:senha-apenas-para-ci http://127.0.0.1/ -o /dev/null
-          curl --fail --user caixa:senha-apenas-para-ci 'http://127.0.0.1/api.php?rota=produtos'
-          test "$(curl -s --user caixa:senha-apenas-para-ci -o /dev/null -w '%{http_code}' http://127.0.0.1/database.php)" = 403
-          test "$(curl -s --user caixa:senha-apenas-para-ci -o /dev/null -w '%{http_code}' http://127.0.0.1/scripts/setup.php)" = 403
+          curl --fail http://127.0.0.1/ -o /dev/null
+          curl --fail 'http://127.0.0.1/api.php?rota=produtos'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/database.php)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/scripts/setup.php)" = 403
 
       - name: Mostrar logs do container em caso de falha
         if: failure()

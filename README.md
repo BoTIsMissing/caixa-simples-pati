@@ -8,15 +8,13 @@ O sistema mantém a interface em HTML e a API em PHP. Em produção, os dados fi
 2. **Se precisar do histórico do Railway, faça a importação descrita abaixo antes do primeiro deploy.** Se não precisar, o sistema cria os oito produtos de exemplo automaticamente.
 3. O repositório é [BoTIsMissing/caixa-simples-pati](https://github.com/BoTIsMissing/caixa-simples-pati). Mantenha nele o código, incluindo `docker/`, `scripts/`, `Dockerfile` e `render.yaml`. Não envie bancos ou senhas. A verificação em **Actions** testa SQLite/PostgreSQL, a importação e a construção/inicialização do container com um banco descartável, sem usar a conexão do Neon.
 4. No [Render](https://dashboard.render.com), escolha **New → Blueprint**, conecte o repositório e use o `render.yaml` da raiz. Você também pode [abrir a publicação com o repositório preenchido](https://render.com/deploy?repo=https://github.com/BoTIsMissing/caixa-simples-pati). Confira que o serviço está no plano **Free**.
-5. Preencha as variáveis solicitadas:
+5. Preencha a variável solicitada:
 
    | Variável | Valor |
    | --- | --- |
    | `DATABASE_URL` | URL de conexão do Neon, começando com `postgresql://` |
-   | `APP_USER` | Usuário para acessar o caixa, por exemplo `caixa` |
-   | `APP_PASSWORD` | Uma senha forte com pelo menos 12 caracteres |
 
-6. Inicie o deploy e abra a URL `https://...onrender.com` exibida pelo Render. O navegador pedirá o usuário e a senha. O banco é inicializado automaticamente durante a subida.
+6. Inicie o deploy e abra a URL `https://...onrender.com` exibida pelo Render. O caixa abre diretamente, sem login ou senha. Qualquer pessoa com acesso ao endereço pode usar o sistema. O banco é inicializado automaticamente durante a subida.
 7. Confira produtos, registre uma venda de teste, confira histórico e relatório e exclua essa venda. Faça um novo deploy e confirme que os dados continuam disponíveis antes de desativar o Railway.
 
 Se preferir **New → Web Service**, selecione o mesmo repositório, ambiente **Docker**, plano **Free**, região **Virginia**, e cadastre as mesmas variáveis. Adicione `APP_ENV=production`, `APP_TIMEZONE=America/Sao_Paulo` e configure o health check como `/health.php`. O Apache escuta na porta 80, detectada pelo Render.
@@ -63,7 +61,7 @@ Com PHP 8.2+ e `pdo_sqlite`, execute na raiz:
 & 'C:\xampp\php\php.exe' -S 127.0.0.1:8080
 ```
 
-Abra `http://127.0.0.1:8080`. Sem `DATABASE_URL`, o sistema usa `banco.db` na raiz se ele já existir, ou cria `data/banco.db`. A autenticação do Apache é aplicada no container de produção; o servidor local deve ficar restrito a `127.0.0.1`.
+Abra `http://127.0.0.1:8080`. Sem `DATABASE_URL`, o sistema usa `banco.db` na raiz se ele já existir, ou cria `data/banco.db`. O servidor local deve ficar restrito a `127.0.0.1`.
 
 Para usar PostgreSQL localmente, configure `DATABASE_URL`, execute `php scripts/setup.php` com a extensão `pdo_pgsql` habilitada e inicie o servidor. O arquivo `.env.example` é apenas referência: não há carregamento automático de `.env`.
 
@@ -78,8 +76,8 @@ node tests/integration.mjs
 
 Os testes usam um SQLite temporário. Para testar PostgreSQL, também configure `TEST_DATABASE_URL` apontando **exclusivamente para um banco de teste vazio**; serão criados e excluídos registros de teste. São verificados cadastro, edição e remoção de produtos, vendas e itens, totais, filtros, relatório, persistência e importação do banco antigo.
 
-Na preparação desta migração, os testes passaram com SQLite e PostgreSQL local via PGlite/PDO. Também foi verificada a configuração de autenticação e bloqueio de arquivos com Apache local. Em 16/12/2026, a conexão real ao Neon foi validada com PHP 8.4/libpq 16, as três tabelas foram criadas vazias e a gravação/leitura foi conferida em uma transação desfeita, sem deixar registros de teste. A configuração usa parâmetros nativos sem statements nomeados para compatibilidade com o pooler do Neon e respeita `channel_binding` quando especificado na URL.
+Na preparação desta migração, os testes passaram com SQLite e PostgreSQL local via PGlite/PDO. Também foi verificado o bloqueio de arquivos internos com Apache local. Em 16/12/2026, a conexão real ao Neon foi validada com PHP 8.4/libpq 16, as três tabelas foram criadas vazias e a gravação/leitura foi conferida em uma transação desfeita, sem deixar registros de teste. A configuração usa parâmetros nativos sem statements nomeados para compatibilidade com o pooler do Neon e respeita `channel_binding` quando especificado na URL.
 
-A [validação no GitHub Actions](https://github.com/BoTIsMissing/caixa-simples-pati/actions/runs/49916764158) também passou: testes com PostgreSQL 16, construção e inicialização do container de produção, health check, autenticação e bloqueio dos arquivos internos. Falta criar o serviço na conta do Render e cadastrar as variáveis para validar o endereço público.
+O [workflow no GitHub Actions](https://github.com/BoTIsMissing/caixa-simples-pati/actions) verifica testes com PostgreSQL 16, construção e inicialização do container de produção, health check, acesso direto ao caixa e bloqueio dos arquivos internos. A publicação no Render precisa usar a versão atual do repositório para abrir sem senha.
 
 O banco atual no Neon foi preparado vazio. Para começar, cadastre os produtos pela aba **Produtos** ou importe o backup do Railway antes de registrar novas vendas. Como as tabelas já existem, a inicialização não acrescentará produtos de exemplo automaticamente.
