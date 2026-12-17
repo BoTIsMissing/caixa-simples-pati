@@ -9,7 +9,7 @@ O sistema mantém a interface em HTML e a API em PHP. Em produção, os dados fi
 3. Toque em **Finalizar venda**, escolha como o pagamento foi recebido e toque em **Registrar venda**.
 4. Confira as vendas em **Vendas** e os totais do dia em **Resumo**.
 
-A interface usa tema escuro, busca por nome, botões com texto e uma barra de pedido no celular. A venda só é registrada na última confirmação. As opções de excluir vendas ficam em **Mais opções** e **Gerenciar histórico**.
+A interface usa tema escuro em azul-marinho, busca por nome, botões grandes com texto e uma barra de pedido no celular. As etapas **Escolha os produtos**, **Seu pedido** e **Finalizar venda** orientam o uso. A venda só é registrada na última confirmação. As opções de excluir vendas ficam em **Mais opções** e **Gerenciar histórico**.
 
 ## Adicionar uma lista de produtos por JSON
 

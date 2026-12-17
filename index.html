@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111612" />
+    <meta name="theme-color" content="#0b1220" />
     <meta name="color-scheme" content="dark" />
     <title>Caixa da Pati</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,15 +15,15 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #111612;
-        --panel: #19211b;
-        --raised: #222c24;
-        --line: #344036;
-        --text: #f2f5f0;
-        --muted: #b0bcb1;
-        --accent: #b6ed80;
-        --accent-hover: #c8f59e;
-        --accent-soft: #283b23;
+        --bg: #0b1220;
+        --panel: #111d31;
+        --raised: #1a2942;
+        --line: #30425f;
+        --text: #f2f6fc;
+        --muted: #b1bfd3;
+        --accent: #8ebcff;
+        --accent-hover: #b4d3ff;
+        --accent-soft: #1c3456;
         --danger: #ffaaa3;
         --danger-soft: #3c2828;
         --radius: 18px;
@@ -129,7 +129,7 @@
         top: -80px;
         z-index: 1000;
         background: var(--accent);
-        color: #142015;
+        color: #102444;
         padding: 12px 18px;
         border-radius: 8px;
       }
@@ -137,7 +137,7 @@
         top: 16px;
       }
       .topbar {
-        background: #141b16;
+        background: #0e192b;
         border-bottom: 1px solid var(--line);
         position: sticky;
         top: 0;
@@ -160,7 +160,7 @@
       }
       .brand-icon {
         background: var(--accent);
-        color: #1b2b14;
+        color: #102444;
         display: grid;
         place-items: center;
         width: 44px;
@@ -205,7 +205,7 @@
       .nav-btn.ativo {
         background: var(--accent-soft);
         color: var(--accent);
-        border-color: #425438;
+        border-color: #3d5e88;
       }
       .nav-btn .icon {
         width: 19px;
@@ -330,7 +330,7 @@
         font-size: 15px;
       }
       input::placeholder {
-        color: #88968b;
+        color: #8b9db7;
       }
       input:focus,
       select:focus,
@@ -366,7 +366,7 @@
       .chip.ativo {
         background: var(--accent-soft);
         color: var(--accent);
-        border-color: #597444;
+        border-color: #507aaf;
       }
       .product-grid {
         display: grid;
@@ -388,8 +388,8 @@
           transform 0.15s;
       }
       .product:hover {
-        border-color: #789b5e;
-        background: #2a362a;
+        border-color: #6f9bd5;
+        background: #233858;
         transform: translateY(-2px);
       }
       .product:active {
@@ -407,9 +407,9 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        background: #2e3b2f;
+        background: #263a58;
         border-radius: 9px;
-        color: #b9cdb5;
+        color: #b8cce6;
       }
       .product-icon .icon {
         width: 19px;
@@ -445,7 +445,7 @@
         display: grid;
         place-items: center;
         background: var(--accent-soft);
-        border: 1px solid #48613b;
+        border: 1px solid #456a99;
         border-radius: 50%;
         color: var(--accent);
       }
@@ -468,7 +468,7 @@
         place-items: center;
         margin: 0 auto 17px;
         border-radius: 18px;
-        color: #91a58c;
+        color: #91a9c9;
       }
       .empty-illustration .icon {
         width: 28px;
@@ -495,7 +495,7 @@
         padding: 30px 12px;
       }
       .order-empty {
-        border: 1px dashed #405044;
+        border: 1px dashed #3c5374;
         border-radius: 13px;
         margin: 24px 0;
         color: var(--muted);
@@ -506,7 +506,7 @@
         width: 34px;
         height: 34px;
         margin-bottom: 12px;
-        color: #91a58c;
+        color: #91a9c9;
       }
       .order-empty strong {
         display: block;
@@ -637,7 +637,7 @@
       }
       .btn-primary {
         background: var(--accent);
-        color: #17230f;
+        color: #0b1d38;
       }
       .btn-primary:not(:disabled):hover {
         background: var(--accent-hover);
@@ -648,7 +648,7 @@
         border-color: var(--line);
       }
       .btn-secondary:not(:disabled):hover {
-        background: #2d3930;
+        background: #263b5b;
       }
       .btn-quiet {
         background: transparent;
@@ -955,7 +955,7 @@
       dialog {
         color: var(--text);
         background: var(--panel);
-        border: 1px solid #485548;
+        border: 1px solid #425b7c;
         border-radius: 22px;
         padding: 28px;
         width: 450px;
@@ -965,7 +965,7 @@
         box-shadow: 0 24px 100px #0008;
       }
       dialog::backdrop {
-        background: #070c09c9;
+        background: #040a15c9;
         backdrop-filter: blur(5px);
       }
       .dialog-heading {
@@ -1036,7 +1036,7 @@
         height: 22px;
       }
       .payment-option:hover {
-        border-color: #728568;
+        border-color: #6685ad;
       }
       .payment-option[aria-pressed="true"] {
         background: var(--accent-soft);
@@ -1071,8 +1071,8 @@
         bottom: 24px;
         left: 50%;
         transform: translate(-50%, 14px);
-        background: #2b392b;
-        border: 1px solid #56704b;
+        background: #1d3454;
+        border: 1px solid #4d75a5;
         color: var(--text);
         padding: 14px 20px;
         border-radius: 12px;
@@ -1299,8 +1299,8 @@
           left: 0;
           right: 0;
           padding: 12px 20px max(12px, env(safe-area-inset-bottom));
-          background: #18231bee;
-          border-top: 1px solid #46583d;
+          background: #12233cee;
+          border-top: 1px solid #446893;
           backdrop-filter: blur(12px);
           z-index: 35;
         }
@@ -1763,7 +1763,7 @@
         <div class="page-heading">
           <div>
             <h1 id="titulo-caixa">Nova venda</h1>
-            <p>Escolha os produtos. Confira o pedido. Finalize a venda.</p>
+            <p>Toque nos produtos. Para comida, digite o peso em gramas.</p>
           </div>
           <div class="today"><span class="dot"></span><span id="data-hoje"></span></div>
         </div>
@@ -1797,7 +1797,7 @@
             <div class="card-heading">
               <div class="step-heading">
                 <span class="step-number">2</span>
-                <h2 id="titulo-pedido">Confira o pedido</h2>
+                <h2 id="titulo-pedido">Seu pedido</h2>
               </div>
               <span class="count" id="pedido-count">0 itens</span>
             </div>
@@ -1899,8 +1899,8 @@
               </button>
             </form>
             <div class="import-section">
-              <h3>Já tem uma lista de produtos?</h3>
-              <p>Importe um JSON separado em Comidas, Bebidas e Outros.</p>
+              <h3>Adicionar vários produtos</h3>
+              <p>Use um arquivo JSON com Comidas, Bebidas e Outros.</p>
               <input type="file" id="arquivo-produtos" accept=".json,application/json" hidden />
               <button class="btn btn-secondary btn-block" id="btn-escolher-json" type="button">
                 Importar JSON
