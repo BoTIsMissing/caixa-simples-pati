@@ -1,0 +1,5 @@
+{
+  "Comidas": [{ "nome": "Comida a quilo", "preco": 50.0 }],
+  "Bebidas": [{ "nome": "Água mineral", "preco": 3.0 }],
+  "Outros": [{ "nome": "Embalagem", "preco": 1.0 }]
+}

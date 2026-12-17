@@ -4,12 +4,30 @@ O sistema mantém a interface em HTML e a API em PHP. Em produção, os dados fi
 
 ## Usar o caixa
 
-1. Em **Produtos**, cadastre o nome, o preço (por exemplo, `12,50`) e a categoria.
-2. Em **Nova venda**, toque nos produtos para montar o pedido. Use os botões `+` e `−` para alterar a quantidade.
+1. Em **Produtos**, cadastre o nome, o preço (por exemplo, `12,50`) e a categoria. Em **Comidas**, o preço é o de **1 kg**; Bebidas e Outros usam preço por unidade.
+2. Em **Nova venda**, toque nos produtos para montar o pedido. Para comidas, informe o peso em **gramas**, sem o prato: o valor aparece antes de adicionar. Por exemplo, `350 g` de uma comida a `R$ 50,00/kg` custa `R$ 17,50`. Use **Alterar peso** para corrigir uma porção ou `+` e `−` para alterar unidades de bebidas e outros produtos.
 3. Toque em **Finalizar venda**, escolha como o pagamento foi recebido e toque em **Registrar venda**.
 4. Confira as vendas em **Vendas** e os totais do dia em **Resumo**.
 
 A interface usa tema escuro, busca por nome, botões com texto e uma barra de pedido no celular. A venda só é registrada na última confirmação. As opções de excluir vendas ficam em **Mais opções** e **Gerenciar histórico**.
+
+## Adicionar uma lista de produtos por JSON
+
+Em **Produtos**, clique em **Importar JSON** e selecione seu arquivo. A opção **Baixar modelo de JSON** fornece [produtos-exemplo.json](produtos-exemplo.json), neste formato:
+
+```json
+{
+  "Comidas": [{ "nome": "Comida a quilo", "preco": 50.00 }],
+  "Bebidas": [{ "nome": "Água mineral", "preco": 3.00 }],
+  "Outros": [{ "nome": "Embalagem", "preco": 1.00 }]
+}
+```
+
+Mantenha as três listas, mesmo que alguma esteja vazia (`[]`). Em Comidas, informe o preço por kg; nas outras categorias, o preço por unidade. Os preços podem ser números com ponto ou textos com vírgula, como `"12,50"`.
+
+A tela mostra uma prévia antes da confirmação. Produtos novos são adicionados; os de mesmo nome e categoria são atualizados e reativados, sem duplicar a lista. Vendas anteriores mantêm os preços registrados. Arquivos inválidos são recusados por inteiro, sem importação parcial. São aceitos até 1.000 produtos e 1 MB por arquivo. O arquivo de exemplo não é importado automaticamente.
+
+O peso fica salvo junto de cada item vendido, com arredondamento para centavos por porção. A atualização do banco acrescenta a coluna `peso_gramas` automaticamente, preservando produtos e vendas já existentes; itens antigos continuam registrados por unidade. Histórico e resumo exibem as quantidades com a unidade correspondente.
 
 ## Publicar gratuitamente
 

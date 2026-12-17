@@ -6,7 +6,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
-COPY index.html api.php database.php health.php ./
+COPY index.html api.php database.php health.php produtos-exemplo.json ./
 COPY scripts/ ./scripts/
 COPY docker/apache.conf /etc/apache2/conf-enabled/caixa.conf
 COPY docker/entrypoint.sh /usr/local/bin/caixa-entrypoint

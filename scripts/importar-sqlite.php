@@ -24,6 +24,10 @@ try {
         'vendas' => ['id', 'total', 'pagamento', 'observacao', 'criado_em'],
         'venda_itens' => ['id', 'venda_id', 'produto_nome', 'preco_unitario', 'quantidade'],
     ];
+    $colunasItens = array_column($origem->query('PRAGMA table_info(venda_itens)')->fetchAll(), 'name');
+    if (in_array('peso_gramas', $colunasItens, true)) {
+        $tabelas['venda_itens'][] = 'peso_gramas';
+    }
     // Valida o esquema antes de tocar no destino.
     foreach ($tabelas as $tabela => $colunas) {
         $origem->query('SELECT ' . implode(', ', $colunas) . " FROM $tabela LIMIT 0");

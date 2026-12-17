@@ -80,8 +80,17 @@ function criarTabelas(PDO $db, bool $produtosIniciais = true): void
         $db->exec("CREATE TABLE IF NOT EXISTS venda_itens (
             id $id, venda_id INTEGER NOT NULL REFERENCES vendas(id),
             produto_nome TEXT NOT NULL, preco_unitario $dinheiro NOT NULL,
-            quantidade INTEGER NOT NULL
+            quantidade INTEGER NOT NULL, peso_gramas INTEGER
         )");
+        // Migração aditiva: itens antigos continuam vendidos por unidade.
+        if ($pg) {
+            $db->exec('ALTER TABLE venda_itens ADD COLUMN IF NOT EXISTS peso_gramas INTEGER');
+        } else {
+            $colunas = $db->query('PRAGMA table_info(venda_itens)')->fetchAll();
+            if (!in_array('peso_gramas', array_column($colunas, 'name'), true)) {
+                $db->exec('ALTER TABLE venda_itens ADD COLUMN peso_gramas INTEGER');
+            }
+        }
         $db->exec('CREATE INDEX IF NOT EXISTS vendas_criado_em_idx ON vendas (criado_em)');
         $db->exec('CREATE INDEX IF NOT EXISTS venda_itens_venda_id_idx ON venda_itens (venda_id)');
         if (!$existia && $produtosIniciais) {

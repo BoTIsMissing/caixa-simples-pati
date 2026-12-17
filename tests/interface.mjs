@@ -73,7 +73,7 @@ try {
     await page.getByRole("button", { name: "Adicionar produto", exact: true }).click();
     await page.locator(".inventory-name").filter({ hasText: nome }).waitFor();
   }
-  await addProduct("Pão d'água", "12,50", "Comidas");
+  await addProduct("Pão d'água", "12,50", "Outros");
   await addProduct("Água mineral", "3,00", "Bebidas");
   const fixtures = [
     ["Coca-Cola 350 ml", 6, "Bebidas"],
@@ -199,6 +199,106 @@ try {
   await page.getByRole("button", { name: "Excluir esta venda", exact: true }).click();
   await page.getByRole("button", { name: "Cancelar", exact: true }).click();
   assert.equal(await page.locator(".sale-row").count(), 1);
+
+  // Cada porção tem seu próprio peso; bebidas continuam por unidade.
+  await page.getByRole("button", { name: "Nova venda", exact: true }).click();
+  await page.getByRole("button", { name: "Limpar pedido", exact: true }).click();
+  await page.locator("#confirmar-sim").click();
+  await page.getByRole("button", { name: "Produtos", exact: true }).click();
+  await addProduct("Comida por quilo", "50,00", "Comidas");
+  await page.getByRole("button", { name: "Editar Comida por quilo", exact: true }).click();
+  assert.match(await page.locator("#edit-preco-label").textContent(), /quilo/);
+  await page.locator('#modal-edit [data-close="modal-edit"]').last().click();
+  await page.getByRole("button", { name: "Nova venda", exact: true }).click();
+  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.locator("#btn-adicionar-peso").isDisabled(), true);
+  await page.locator("#peso-gramas").fill("0");
+  assert.equal(await page.locator("#btn-adicionar-peso").isDisabled(), true);
+  await page.locator("#peso-gramas").fill("350");
+  assert.match(await page.locator("#peso-total").textContent(), /17,50/);
+  await page.screenshot({ path: join(artifacts, "10-peso-celular.png"), fullPage: false });
+  await checkOverflow();
+  await page.locator("#btn-adicionar-peso").click();
+  assert.match(await page.locator("#total-val").textContent(), /17,50/);
+  await page.getByRole("button", { name: "Alterar peso de Comida por quilo", exact: true }).click();
+  await page.locator("#peso-gramas").fill("500");
+  await page.locator("#btn-adicionar-peso").click();
+  assert.match(await page.locator("#total-val").textContent(), /25,00/);
+  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
+  await page.locator('[data-weight="1000"]').click();
+  assert.match(await page.locator("#peso-total").textContent(), /50,00/);
+  await page.locator("#peso-gramas").fill("350");
+  await page.locator("#btn-adicionar-peso").click();
+  await page.getByRole("button", { name: /Adicionar Água mineral ao pedido/ }).click();
+  await page.getByRole("button", { name: /Adicionar Água mineral ao pedido/ }).click();
+  assert.match(await page.locator("#total-val").textContent(), /48,50/);
+  assert.equal(await page.locator(".order-item").count(), 3);
+  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
+  await page.locator("#peso-gramas").fill("750");
+  await page.locator('#modal-peso [data-close="modal-peso"]').last().click();
+  assert.match(await page.locator("#total-val").textContent(), /48,50/);
+  await page.getByRole("button", { name: "Finalizar venda", exact: true }).click();
+  await page.getByRole("button", { name: "Pix", exact: true }).click();
+  await page.locator("#btn-confirmar").click();
+  await page.locator("#modal-pag").waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Vendas", exact: true }).click();
+  const porcoes = page.locator(".sale-row").filter({ hasText: "48,50" });
+  await porcoes.waitFor();
+  assert.match(
+    await porcoes.locator(".sale-description").textContent(),
+    /500 g de Comida por quilo/,
+  );
+  assert.match(
+    await porcoes.locator(".sale-description").textContent(),
+    /350 g de Comida por quilo/,
+  );
+  await page.getByRole("button", { name: "Resumo", exact: true }).click();
+  await page.getByText("850 g vendidos", { exact: true }).waitFor();
+
+  // A importação é pré-visualizada e pode ser repetida sem criar duplicatas.
+  await page.getByRole("button", { name: "Produtos", exact: true }).click();
+  await page.locator(".inventory-row").first().waitFor();
+  const beforeImport = await page.locator(".inventory-row").count();
+  const jsonFile = {
+    Comidas: [{ nome: "Comida por quilo", preco: 60 }],
+    Bebidas: [{ nome: "Suco importado", preco: "4,50" }],
+    Outros: [{ nome: "Embalagem importada", preco: 1 }],
+  };
+  const chooseJson = async (data) =>
+    page
+      .locator("#arquivo-produtos")
+      .setInputFiles({
+        name: "meus-produtos.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+  await chooseJson({ Comidas: [] });
+  await page.locator("#import-file-error:not([hidden])").waitFor();
+  assert.equal(await page.locator(".inventory-row").count(), beforeImport);
+  await chooseJson(jsonFile);
+  await page.locator("#modal-importar[open]").waitFor();
+  await page.screenshot({ path: join(artifacts, "11-importacao-json.png"), fullPage: false });
+  await checkOverflow();
+  await page.locator('#modal-importar [data-close="modal-importar"]').last().click();
+  assert.equal(await page.locator(".inventory-row").count(), beforeImport);
+  await chooseJson(jsonFile);
+  await page.locator("#btn-confirmar-importacao").click();
+  await page.locator(".inventory-name").filter({ hasText: "Suco importado" }).waitFor();
+  assert.equal(await page.locator(".inventory-row").count(), beforeImport + 2);
+  jsonFile.Comidas[0].preco = 65;
+  await chooseJson(jsonFile);
+  await page.locator("#btn-confirmar-importacao").click();
+  await page.locator("#modal-importar").waitFor({ state: "hidden" });
+  await page
+    .locator(".inventory-row")
+    .filter({ hasText: "Comida por quilo" })
+    .filter({ hasText: "65,00" })
+    .waitFor();
+  assert.equal(await page.locator(".inventory-row").count(), beforeImport + 2);
+  const template = await page.request.get(base + "/produtos-exemplo.json");
+  assert.equal(template.status(), 200);
+  assert.deepEqual(Object.keys(await template.json()).sort(), ["Bebidas", "Comidas", "Outros"]);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const screen of ["caixa", "produtos", "vendas", "relatorio"]) {
@@ -208,7 +308,7 @@ try {
   }
   assert.deepEqual(errors, [], "Erros JavaScript no navegador");
   console.log(
-    "Interface OK: primeiro cadastro, preço com vírgula, nome com apóstrofo, busca, categorias, quantidades, venda sem duplicação, histórico, resumo, edição, erro recuperável e cancelamento de exclusão.",
+    "Interface OK: cadastro, busca, categorias, venda sem duplicação, histórico, resumo, edição, erros recuperáveis, peso em gramas, porções separadas e importação JSON sem duplicatas.",
   );
   console.log("Sem rolagem horizontal em 320, 390, 768 e 1440 pixels.");
   console.log("Capturas: " + artifacts);

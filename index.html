@@ -1513,6 +1513,167 @@
           min-height: 42px;
         }
       }
+      .product-price,
+      .inventory-price {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .price-unit {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .inventory-price .price-unit {
+        align-self: flex-end;
+      }
+      .weight-product {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 0 20px;
+        font-size: 14px;
+      }
+      .weight-product strong {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .weight-product > span {
+        color: var(--accent);
+        font-size: 13px;
+      }
+      .weight-input {
+        position: relative;
+      }
+      #peso-gramas {
+        min-height: 76px;
+        padding: 12px 40px 12px 18px;
+        font-size: 32px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .weight-input > span {
+        position: absolute;
+        right: 18px;
+        top: 23px;
+        font-size: 20px;
+        color: var(--muted);
+      }
+      .weight-shortcuts {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0 24px;
+      }
+      .weight-shortcuts .chip {
+        flex: 1;
+      }
+      .weighted-control {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .weight-badge {
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .weight-edit {
+        background: transparent;
+        border: 0;
+        min-height: 32px;
+        padding: 3px 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .weight-edit:hover {
+        color: var(--text);
+      }
+      .order-item-unit {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .weight-product + form .dialog-actions {
+        flex-wrap: wrap;
+      }
+      .weight-product + form .dialog-actions .btn-primary {
+        flex-grow: 2;
+      }
+      @media (max-width: 380px) {
+        #form-peso .dialog-actions {
+          flex-direction: column;
+        }
+        #form-peso .dialog-actions .btn {
+          flex: auto;
+        }
+      }
+      .import-section {
+        margin-top: 26px;
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
+      }
+      .import-section h3 {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .import-section > p:not(.inline-error) {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 7px 0 16px;
+      }
+      .template-link {
+        color: var(--accent);
+        font-size: 12px;
+        display: block;
+        text-align: center;
+        margin-top: 14px;
+        text-underline-offset: 3px;
+      }
+      .import-notice {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-top: 20px;
+      }
+      .import-category {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .import-category h3 {
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .import-category ul {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 0;
+        max-height: 150px;
+        overflow: auto;
+      }
+      .import-category li {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 12px;
+        color: var(--muted);
+        padding: 4px 0;
+      }
+      .import-category li span:first-child {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .import-category li span:last-child {
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
@@ -1715,7 +1876,7 @@
                 />
               </div>
               <div class="field">
-                <label for="np-preco">Preço de venda (R$)</label
+                <label for="np-preco" id="np-preco-label">Preço de venda (R$)</label
                 ><input
                   id="np-preco"
                   name="preco"
@@ -1723,7 +1884,7 @@
                   inputmode="decimal"
                   required
                   autocomplete="off"
-                /><small>Ex.: 12,50</small>
+                /><small id="np-preco-help">Ex.: 12,50</small>
               </div>
               <div class="field">
                 <label for="np-cat">Categoria</label
@@ -1737,6 +1898,18 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>Adicionar produto
               </button>
             </form>
+            <div class="import-section">
+              <h3>Já tem uma lista de produtos?</h3>
+              <p>Importe um JSON separado em Comidas, Bebidas e Outros.</p>
+              <input type="file" id="arquivo-produtos" accept=".json,application/json" hidden />
+              <button class="btn btn-secondary btn-block" id="btn-escolher-json" type="button">
+                Importar JSON
+              </button>
+              <a class="template-link" href="produtos-exemplo.json" download="meus-produtos.json"
+                >Baixar modelo de JSON</a
+              >
+              <p class="inline-error" id="import-file-error" role="alert" hidden></p>
+            </div>
           </div>
           <div class="card">
             <div class="card-heading">
@@ -1767,6 +1940,54 @@
         Ver pedido<svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
       </button>
     </div>
+    <dialog id="modal-peso" aria-labelledby="peso-titulo">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="peso-titulo">Qual é o peso?</h2>
+          <p>Digite o peso que aparece na balança.</p>
+        </div>
+        <button class="icon-button" data-close="modal-peso" aria-label="Cancelar pesagem">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="weight-product">
+        <strong id="peso-produto-nome"></strong><span class="money" id="peso-preco-kg"></span>
+      </div>
+      <form id="form-peso">
+        <div class="field">
+          <label for="peso-gramas">Peso em gramas (g)</label>
+          <div class="weight-input">
+            <input
+              type="number"
+              id="peso-gramas"
+              min="1"
+              max="1000000"
+              step="1"
+              placeholder="Ex.: 350"
+              inputmode="numeric"
+              required
+              autocomplete="off"
+              aria-describedby="peso-ajuda"
+            /><span aria-hidden="true">g</span>
+          </div>
+          <small id="peso-ajuda">Informe somente o peso da comida, sem o prato.</small>
+        </div>
+        <div class="weight-shortcuts" aria-label="Pesos rápidos">
+          <button class="chip" type="button" data-weight="250">250 g</button
+          ><button class="chip" type="button" data-weight="500">500 g</button
+          ><button class="chip" type="button" data-weight="1000">1.000 g</button>
+        </div>
+        <div class="dialog-total" aria-live="polite" aria-atomic="true">
+          <span>Valor desta porção</span><strong class="money" id="peso-total">R$ 0,00</strong>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" data-close="modal-peso">Cancelar</button
+          ><button class="btn btn-primary" type="submit" id="btn-adicionar-peso" disabled>
+            Adicionar ao pedido
+          </button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="modal-pag" aria-labelledby="pag-titulo">
       <div class="dialog-heading">
         <div>
@@ -1823,7 +2044,7 @@
         </div>
         <div class="field-row">
           <div class="field">
-            <label for="edit-preco">Preço (R$)</label
+            <label for="edit-preco" id="edit-preco-label">Preço (R$)</label
             ><input id="edit-preco" inputmode="decimal" required />
           </div>
           <div class="field">
@@ -1835,6 +2056,7 @@
             </select>
           </div>
         </div>
+        <small class="muted" id="edit-preco-help"></small>
         <p class="inline-error" id="edit-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button class="btn btn-secondary" type="button" data-close="modal-edit">Cancelar</button
@@ -1843,6 +2065,27 @@
           </button>
         </div>
       </form>
+    </dialog>
+    <dialog id="modal-importar" aria-labelledby="importar-titulo">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="importar-titulo">Importar produtos</h2>
+          <p id="importar-arquivo-nome"></p>
+        </div>
+        <button class="icon-button" data-close="modal-importar" aria-label="Fechar importação">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="importar-resumo"></div>
+      <p class="import-notice">
+        Comidas usam preço por kg. Produtos com o mesmo nome e categoria terão o preço atualizado;
+        os demais serão adicionados.
+      </p>
+      <p class="inline-error" id="import-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" data-close="modal-importar">Cancelar</button
+        ><button class="btn btn-primary" id="btn-confirmar-importacao">Importar produtos</button>
+      </div>
     </dialog>
     <dialog id="modal-confirmar" aria-labelledby="confirmar-titulo">
       <div class="dialog-heading"><h2 id="confirmar-titulo"></h2></div>
@@ -1869,8 +2112,17 @@
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase();
-      const totalPedido = () =>
-        pedido.reduce((total, item) => total + Math.round(item.preco * 100) * item.qty, 0) / 100;
+      const porQuilo = (p) => p.categoria === "Comidas";
+      const fmtGramas = (g) => Number(g).toLocaleString("pt-BR") + " g";
+      const centavosItem = (item) => {
+        const cents = Math.round(Number(item.preco) * 100);
+        return item.peso_gramas != null
+          ? Number((BigInt(cents) * BigInt(item.peso_gramas) + 500n) / 1000n)
+          : cents * item.qty;
+      };
+      const totalPedido = () => pedido.reduce((s, item) => s + centavosItem(item), 0) / 100;
+      let itemPesado = null,
+        indicePeso = null;
       const qtdPedido = () => pedido.reduce((total, item) => total + item.qty, 0);
       const categoriaIcone = (categoria) =>
         categoria === "Bebidas" ? "bottle" : categoria === "Comidas" ? "plate" : "box";
@@ -1889,6 +2141,143 @@
         produtosRequest = 0,
         vendasRequest = 0;
       let confirmarResolver = null;
+      let importacaoPendente = null,
+        importandoProdutos = false;
+
+      function validarJsonProdutos(data) {
+        const classes = ["Comidas", "Bebidas", "Outros"];
+        if (
+          !data ||
+          typeof data !== "object" ||
+          Array.isArray(data) ||
+          Object.keys(data).length !== 3 ||
+          !classes.every((cat) => Object.hasOwn(data, cat))
+        ) {
+          throw new Error(
+            'Use as três listas "Comidas", "Bebidas" e "Outros". Baixe o modelo para ver um exemplo.',
+          );
+        }
+        const resultado = {},
+          nomes = new Set();
+        let total = 0;
+        for (const cat of classes) {
+          if (!Array.isArray(data[cat])) throw new Error(cat + " deve ser uma lista de produtos.");
+          resultado[cat] = data[cat].map((item) => {
+            if (
+              !item ||
+              typeof item !== "object" ||
+              typeof item.nome !== "string" ||
+              !item.nome.trim() ||
+              item.nome.trim().length > 160
+            )
+              throw new Error("Confira o nome dos produtos em " + cat + ".");
+            let valor = item.preco;
+            if (
+              (typeof valor !== "number" && typeof valor !== "string") ||
+              (typeof valor === "string" && !valor.trim())
+            )
+              throw new Error("Informe o preço de " + item.nome + ".");
+            if (typeof valor === "string" && valor.includes(","))
+              valor = valor.replace(/\./g, "").replace(",", ".");
+            const preco = Number(valor);
+            if (!Number.isFinite(preco) || preco < 0 || preco >= 10000000000)
+              throw new Error("Confira o preço de " + item.nome + ".");
+            const chave = cat + ":" + item.nome.trim().toLocaleLowerCase("pt-BR");
+            if (nomes.has(chave))
+              throw new Error("Há produtos repetidos na mesma categoria do arquivo.");
+            nomes.add(chave);
+            total++;
+            return { nome: item.nome.trim(), preco: Math.round(preco * 100) / 100 };
+          });
+        }
+        if (!total || total > 1000)
+          throw new Error("O arquivo deve conter entre 1 e 1.000 produtos.");
+        return resultado;
+      }
+      async function lerArquivoProdutos() {
+        const file = $("arquivo-produtos").files[0];
+        $("arquivo-produtos").value = "";
+        if (!file) return;
+        $("import-file-error").hidden = true;
+        try {
+          if (file.size > 1024 * 1024) throw new Error("Use um arquivo JSON de até 1 MB.");
+          let data;
+          try {
+            data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+          } catch {
+            throw new Error(
+              "Não foi possível ler o JSON. Confira o arquivo ou use o modelo disponível.",
+            );
+          }
+          importacaoPendente = validarJsonProdutos(data);
+          $("importar-arquivo-nome").textContent = file.name;
+          let total = 0;
+          $("importar-resumo").innerHTML = Object.entries(importacaoPendente)
+            .map(([cat, lista]) => {
+              total += lista.length;
+              return (
+                '<div class="import-category"><h3>' +
+                esc(cat) +
+                '<span class="count">' +
+                lista.length +
+                "</span></h3><ul>" +
+                lista
+                  .slice(0, 8)
+                  .map(
+                    (p) =>
+                      "<li><span>" +
+                      esc(p.nome) +
+                      "</span><span>" +
+                      esc(fmt(p.preco)) +
+                      (cat === "Comidas" ? "/kg" : "") +
+                      "</span></li>",
+                  )
+                  .join("") +
+                (lista.length > 8 ? "<li>E mais " + (lista.length - 8) + " produtos.</li>" : "") +
+                "</ul></div>"
+              );
+            })
+            .join("");
+          $("btn-confirmar-importacao").textContent =
+            "Importar " + total + (total === 1 ? " produto" : " produtos");
+          $("import-error").hidden = true;
+          $("modal-importar").showModal();
+        } catch (erro) {
+          importacaoPendente = null;
+          $("import-file-error").textContent = erro.message;
+          $("import-file-error").hidden = false;
+        }
+      }
+      async function importarProdutos() {
+        if (!importacaoPendente || importandoProdutos) return;
+        importandoProdutos = true;
+        const btn = $("btn-confirmar-importacao"),
+          label = btn.textContent;
+        $("import-error").hidden = true;
+        document.querySelectorAll("#modal-importar button").forEach((b) => (b.disabled = true));
+        btn.textContent = "Importando...";
+        try {
+          const result = await api("produtos-importar", "POST", importacaoPendente);
+          $("modal-importar").close();
+          importacaoPendente = null;
+          await carregarProdutos();
+          toast(
+            "Importação concluída: " +
+              result.adicionados +
+              (result.adicionados === 1 ? " produto adicionado" : " produtos adicionados") +
+              " e " +
+              result.atualizados +
+              (result.atualizados === 1 ? " atualizado." : " atualizados."),
+          );
+        } catch (erro) {
+          $("import-error").textContent = erro.message;
+          $("import-error").hidden = false;
+        } finally {
+          importandoProdutos = false;
+          document.querySelectorAll("#modal-importar button").forEach((b) => (b.disabled = false));
+          btn.textContent = label;
+        }
+      }
 
       function toast(texto, erro = false) {
         clearTimeout(toastTimer);
@@ -2015,6 +2404,7 @@
               esc(p.nome) +
               " ao pedido, " +
               esc(fmt(p.preco)) +
+              (porQuilo(p) ? " por quilo" : "") +
               '"><span class="product-top"><span class="product-icon">' +
               icone(categoriaIcone(p.categoria)) +
               '</span><span class="product-category">' +
@@ -2023,6 +2413,7 @@
               esc(p.nome) +
               '</span><span class="product-bottom"><span class="product-price money">' +
               esc(fmt(p.preco)) +
+              (porQuilo(p) ? '<small class="price-unit">por kg</small>' : "") +
               '</span><span class="add-icon">' +
               icone("plus") +
               "</span></span></button>",
@@ -2032,43 +2423,118 @@
       function adicionarItem(id) {
         const produto = produtos.find((p) => String(p.id) === String(id));
         if (!produto) return;
-        const existente = pedido.find((item) => String(item.id) === String(id));
+        if (porQuilo(produto)) {
+          abrirPeso({ id: produto.id, nome: produto.nome, preco: Number(produto.preco), qty: 1 });
+          return;
+        }
+        const existente = pedido.find(
+          (item) => String(item.id) === String(id) && item.peso_gramas == null,
+        );
         if (existente) existente.qty++;
         else
           pedido.push({ id: produto.id, nome: produto.nome, preco: Number(produto.preco), qty: 1 });
         renderPedido();
       }
+      function abrirPeso(item, index = null) {
+        itemPesado = { ...item };
+        indicePeso = index;
+        $("peso-produto-nome").textContent = item.nome;
+        $("peso-preco-kg").textContent = fmt(item.preco) + "/kg";
+        $("peso-gramas").value = index === null ? "" : item.peso_gramas;
+        $("btn-adicionar-peso").textContent =
+          index === null ? "Adicionar ao pedido" : "Salvar peso";
+        atualizarPeso();
+        $("modal-peso").showModal();
+        requestAnimationFrame(() => {
+          $("peso-gramas").focus();
+          $("peso-gramas").select();
+        });
+      }
+      function atualizarPeso() {
+        const input = $("peso-gramas"),
+          texto = input.value.trim(),
+          g = Number(texto);
+        const valido = /^\d+$/.test(texto) && Number.isSafeInteger(g) && g > 0 && g <= 1000000;
+        $("btn-adicionar-peso").disabled = !valido;
+        $("peso-total").textContent = fmt(
+          valido ? centavosItem({ ...itemPesado, peso_gramas: g }) / 100 : 0,
+        );
+        input.setAttribute("aria-invalid", String(texto !== "" && !valido));
+        $("peso-ajuda").textContent =
+          texto !== "" && !valido
+            ? "Digite um peso válido em gramas, maior que zero."
+            : "Informe somente o peso da comida, sem o prato.";
+        return valido ? g : null;
+      }
+      function adicionarPeso(event) {
+        event.preventDefault();
+        const g = atualizarPeso();
+        if (g === null || !itemPesado) return;
+        const item = { ...itemPesado, qty: 1, peso_gramas: g };
+        if (indicePeso === null) pedido.push(item);
+        else pedido[indicePeso] = item;
+        $("modal-peso").close();
+        renderPedido();
+      }
+      function atualizarRotuloPreco(prefix) {
+        const kg = $(prefix + "-cat").value === "Comidas";
+        $(prefix + "-preco-label").textContent = kg
+          ? "Preço por quilo (R$/kg)"
+          : "Preço de venda (R$)";
+        $(prefix + "-preco-help").textContent = kg
+          ? "Informe o valor de 1 kg. Na venda, você digita os gramas."
+          : prefix === "np"
+            ? "Ex.: 12,50"
+            : "";
+      }
       function renderPedido() {
         $("pedido-lista").innerHTML = pedido.length
           ? pedido
-              .map(
-                (item, index) =>
-                  '<div class="order-item"><div class="order-item-head"><span class="order-item-name">' +
+              .map((item, index) => {
+                const pesado = item.peso_gramas != null;
+                const controle = pesado
+                  ? '<div class="weighted-control"><span class="weight-badge">' +
+                    esc(fmtGramas(item.peso_gramas)) +
+                    '</span><button class="weight-edit" data-edit-weight="' +
+                    index +
+                    '" aria-label="Alterar peso de ' +
+                    esc(item.nome) +
+                    '">Alterar peso</button></div>'
+                  : '<div class="quantity-control"><button data-qty-index="' +
+                    index +
+                    '" data-qty-change="-1" aria-label="Diminuir quantidade de ' +
+                    esc(item.nome) +
+                    '">' +
+                    icone("minus") +
+                    '</button><span aria-label="Quantidade">' +
+                    item.qty +
+                    '</span><button data-qty-index="' +
+                    index +
+                    '" data-qty-change="1" aria-label="Aumentar quantidade de ' +
+                    esc(item.nome) +
+                    '">' +
+                    icone("plus") +
+                    "</button></div>";
+                return (
+                  '<div class="order-item"><div class="order-item-head"><div><span class="order-item-name">' +
                   esc(item.nome) +
-                  '</span><button class="icon-button" data-remove-item="' +
+                  "</span>" +
+                  (pesado
+                    ? '<small class="order-item-unit">' + esc(fmt(item.preco)) + "/kg</small>"
+                    : "") +
+                  '</div><button class="icon-button" data-remove-item="' +
                   index +
                   '" aria-label="Remover ' +
                   esc(item.nome) +
                   ' do pedido" title="Remover do pedido">' +
                   icone("close") +
-                  '</button></div><div class="order-item-bottom"><div class="quantity-control"><button data-qty-index="' +
-                  index +
-                  '" data-qty-change="-1" aria-label="Diminuir quantidade de ' +
-                  esc(item.nome) +
-                  '">' +
-                  icone("minus") +
-                  '</button><span aria-label="Quantidade">' +
-                  item.qty +
-                  '</span><button data-qty-index="' +
-                  index +
-                  '" data-qty-change="1" aria-label="Aumentar quantidade de ' +
-                  esc(item.nome) +
-                  '">' +
-                  icone("plus") +
-                  '</button></div><strong class="order-item-total money">' +
-                  esc(fmt((Math.round(item.preco * 100) * item.qty) / 100)) +
-                  "</strong></div></div>",
-              )
+                  '</button></div><div class="order-item-bottom">' +
+                  controle +
+                  '<strong class="order-item-total money">' +
+                  esc(fmt(centavosItem(item) / 100)) +
+                  "</strong></div></div>"
+                );
+              })
               .join("")
           : '<div class="order-empty">' +
             icone("bag") +
@@ -2103,6 +2569,7 @@
       }
       function fecharDialogo(id) {
         if (id === "modal-pag" && salvandoVenda) return;
+        if (id === "modal-importar" && importandoProdutos) return;
         $(id).close();
       }
       function abrirPagamento() {
@@ -2133,6 +2600,7 @@
               produto_nome: item.nome,
               preco_unitario: item.preco,
               quantidade: item.qty,
+              ...(item.peso_gramas != null ? { peso_gramas: item.peso_gramas } : {}),
             })),
           });
           $("modal-pag").close();
@@ -2177,7 +2645,16 @@
                     '</strong></div><p class="sale-description">' +
                     esc(
                       venda.itens
-                        .map((item) => item.quantidade + " × " + item.produto_nome)
+                        .map((item) =>
+                          item.peso_gramas != null
+                            ? fmtGramas(item.peso_gramas) +
+                              " de " +
+                              item.produto_nome +
+                              " (" +
+                              fmt(item.preco_unitario) +
+                              "/kg)"
+                            : item.quantidade + " × " + item.produto_nome,
+                        )
                         .join(" · "),
                     ) +
                     '</p><span class="payment-badge">' +
@@ -2264,8 +2741,10 @@
                     "</span><div><strong>" +
                     esc(p.produto_nome) +
                     "</strong><small>" +
-                    esc(p.qtd_vendida) +
-                    (Number(p.qtd_vendida) === 1 ? " unidade vendida" : " unidades vendidas") +
+                    (p.unidade === "kg"
+                      ? esc(fmtGramas(p.peso_gramas_vendido)) + " vendidos"
+                      : esc(p.qtd_vendida) +
+                        (Number(p.qtd_vendida) === 1 ? " unidade vendida" : " unidades vendidas")) +
                     '</small></div></div><span class="report-value money">' +
                     esc(fmt(p.receita)) +
                     "</span></div>",
@@ -2305,6 +2784,7 @@
                   esc(p.categoria) +
                   '</div></div></div><div class="inventory-actions"><span class="inventory-price money">' +
                   esc(fmt(p.preco)) +
+                  (porQuilo(p) ? '<small class="price-unit">por kg</small>' : "") +
                   '</span><button class="btn btn-secondary" data-edit-product="' +
                   esc(p.id) +
                   '" aria-label="Editar ' +
@@ -2366,7 +2846,10 @@
           if (editando) body.id = Number($("edit-id").value);
           await api("produtos", editando ? "PUT" : "POST", body);
           if (editando) $("modal-edit").close();
-          else $("form-produto").reset();
+          else {
+            $("form-produto").reset();
+            atualizarRotuloPreco("np");
+          }
           await carregarProdutos();
           toast(
             editando ? "Produto atualizado." : "Produto cadastrado. Ele já aparece em Nova venda.",
@@ -2398,6 +2881,7 @@
           .map((cat) => "<option>" + esc(cat) + "</option>")
           .join("");
         select.value = p.categoria;
+        atualizarRotuloPreco("edit");
         $("edit-nome").setCustomValidity("");
         $("edit-preco").setCustomValidity("");
         $("edit-error").hidden = true;
@@ -2434,7 +2918,13 @@
           renderTabs();
           renderGrid();
         } else if (btn.dataset.productId) adicionarItem(btn.dataset.productId);
-        else if (btn.hasAttribute("data-qty-index")) {
+        else if (btn.hasAttribute("data-edit-weight")) {
+          const index = Number(btn.dataset.editWeight);
+          abrirPeso(pedido[index], index);
+        } else if (btn.hasAttribute("data-weight")) {
+          $("peso-gramas").value = btn.dataset.weight;
+          atualizarPeso();
+        } else if (btn.hasAttribute("data-qty-index")) {
           const index = Number(btn.dataset.qtyIndex);
           pedido[index].qty += Number(btn.dataset.qtyChange);
           if (pedido[index].qty <= 0) pedido.splice(index, 1);
@@ -2541,6 +3031,17 @@
         day: "numeric",
         month: "long",
       }).format(new Date());
+      $("peso-gramas").addEventListener("input", atualizarPeso);
+      $("form-peso").addEventListener("submit", adicionarPeso);
+      $("np-cat").addEventListener("change", () => atualizarRotuloPreco("np"));
+      $("edit-cat").addEventListener("change", () => atualizarRotuloPreco("edit"));
+      atualizarRotuloPreco("np");
+      $("btn-escolher-json").addEventListener("click", () => $("arquivo-produtos").click());
+      $("arquivo-produtos").addEventListener("change", lerArquivoProdutos);
+      $("btn-confirmar-importacao").addEventListener("click", importarProdutos);
+      $("modal-importar").addEventListener("cancel", (event) => {
+        if (importandoProdutos) event.preventDefault();
+      });
       renderPedido();
       carregarProdutos();
     </script>
