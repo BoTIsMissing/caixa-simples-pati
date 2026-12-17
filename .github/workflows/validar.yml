@@ -43,6 +43,14 @@ jobs:
           TEST_DATABASE_URL: postgresql://caixa_test:teste-local-ci@127.0.0.1:5432/caixa_test?sslmode=disable
         run: node tests/integration.mjs
 
+      - name: Preparar navegador para testar a interface
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Testar interface no computador e no celular
+        run: npm run test:ui
+
       - name: Construir container de produção
         run: docker build --tag caixa:ci .
 

@@ -2,6 +2,15 @@
 
 O sistema mantém a interface em HTML e a API em PHP. Em produção, os dados ficam no PostgreSQL do Neon, fora do disco temporário do Render. O SQLite continua disponível para uso local.
 
+## Usar o caixa
+
+1. Em **Produtos**, cadastre o nome, o preço (por exemplo, `12,50`) e a categoria.
+2. Em **Nova venda**, toque nos produtos para montar o pedido. Use os botões `+` e `−` para alterar a quantidade.
+3. Toque em **Finalizar venda**, escolha como o pagamento foi recebido e toque em **Registrar venda**.
+4. Confira as vendas em **Vendas** e os totais do dia em **Resumo**.
+
+A interface usa tema escuro, busca por nome, botões com texto e uma barra de pedido no celular. A venda só é registrada na última confirmação. As opções de excluir vendas ficam em **Mais opções** e **Gerenciar histórico**.
+
 ## Publicar gratuitamente
 
 1. Crie um projeto **Free** no [Neon](https://console.neon.tech). Prefira uma região próxima de Virginia, onde o serviço do Render está configurado. Em **Connect**, copie a URL PostgreSQL, com `sslmode=require`. Ela é uma senha: não publique no GitHub.
@@ -75,6 +84,16 @@ node tests/integration.mjs
 ```
 
 Os testes usam um SQLite temporário. Para testar PostgreSQL, também configure `TEST_DATABASE_URL` apontando **exclusivamente para um banco de teste vazio**; serão criados e excluídos registros de teste. São verificados cadastro, edição e remoção de produtos, vendas e itens, totais, filtros, relatório, persistência e importação do banco antigo.
+
+Para testar também a interface em um navegador:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+Os testes da interface usam um banco SQLite temporário separado e verificam cadastro com preço em vírgula, busca, categorias, quantidades, venda sem duplicação, histórico, resumo, edição, cancelamentos e falha de conexão. Conferem também o layout em larguras de 320, 390, 768 e 1440 pixels. `PHP_BIN` seleciona o PHP usado e `PLAYWRIGHT_EXECUTABLE_PATH` pode selecionar um navegador já instalado.
 
 Na preparação desta migração, os testes passaram com SQLite e PostgreSQL local via PGlite/PDO. Também foi verificado o bloqueio de arquivos internos com Apache local. Em 16/12/2026, a conexão real ao Neon foi validada com PHP 8.4/libpq 16, as três tabelas foram criadas vazias e a gravação/leitura foi conferida em uma transação desfeita, sem deixar registros de teste. A configuração usa parâmetros nativos sem statements nomeados para compatibilidade com o pooler do Neon e respeita `channel_binding` quando especificado na URL.
 

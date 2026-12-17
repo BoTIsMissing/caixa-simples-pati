@@ -1,0 +1,11 @@
+{
+  "name": "caixa-simples-pati",
+  "private": true,
+  "scripts": {
+    "test": "node tests/integration.mjs",
+    "test:ui": "node tests/interface.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
