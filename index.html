@@ -1921,6 +1921,52 @@
           min-height: 78px;
         }
       }
+      [data-catalog="Bebidas"] .product-unit {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+        padding: 12px 14px;
+      }
+      [data-catalog="Bebidas"] .product-unit .product-name {
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      [data-catalog="Bebidas"] .product-unit .product-bottom {
+        gap: 12px;
+        margin: 0;
+      }
+      [data-catalog="Bebidas"] .product-unit .product-price {
+        display: block;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      [data-catalog="Bebidas"] .product-unit .add-icon {
+        width: 24px;
+        height: 24px;
+      }
+      @media (max-width: 700px) {
+        [data-catalog="Bebidas"] .product-unit {
+          gap: 6px;
+          min-height: 46px;
+          padding: 11px 8px;
+        }
+        [data-catalog="Bebidas"] .product-unit .product-name,
+        [data-catalog="Bebidas"] .product-unit .product-price {
+          font-size: 12px;
+        }
+        [data-catalog="Bebidas"] .product-unit .product-bottom {
+          gap: 0;
+        }
+        [data-catalog="Bebidas"] .product-unit .add-icon {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2618,6 +2664,10 @@
           return (
             '<button class="product product-unit" data-product-id="' +
             id +
+            '" title="' +
+            nome +
+            " · " +
+            preco +
             '" aria-label="Adicionar ' +
             nome +
             " ao pedido, " +
