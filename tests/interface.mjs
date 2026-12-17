@@ -50,7 +50,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const base = "http://127.0.0.1:" + port;
   await page.goto(base, { waitUntil: "networkidle" });
-  await page.getByText("Seu primeiro produto começa aqui").waitFor();
+  await page.getByRole("button", { name: "Cadastrar bebida", exact: true }).waitFor();
   const checkOverflow = async () =>
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -61,7 +61,7 @@ try {
   await page.screenshot({ path: join(artifacts, "01-vazio-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await checkOverflow();
-  await page.getByRole("button", { name: "Cadastrar primeiro produto", exact: true }).click();
+  await page.getByRole("button", { name: "Cadastrar bebida", exact: true }).click();
   assert.equal(
     await page.locator("#np-nome").evaluate((el) => el === document.activeElement),
     true,
@@ -106,12 +106,15 @@ try {
     .getByRole("button", { name: "Diminuir quantidade de Pão d'água", exact: true })
     .click();
   await page.locator("#busca-produto").fill("");
-  await page.locator('[data-category="Bebidas"]').click();
-  assert.equal(await page.locator(".product").count(), 4);
+  assert.equal(await page.locator('[data-catalog="Bebidas"] .product').count(), 4);
+  assert.equal(await page.locator('[data-catalog="Comidas"] .product').count(), 3);
+  assert.equal(await page.locator('[data-catalog="Outros"] .product').count(), 1);
+  const left = await page.locator('[data-catalog="Bebidas"]').boundingBox();
+  const right = await page.locator('[data-catalog="Comidas"]').boundingBox();
+  assert.ok(left.x + left.width <= right.x, "Bebidas devem ficar à esquerda das comidas.");
   await page.getByRole("button", { name: /Adicionar Água mineral ao pedido/ }).click();
   assert.match(await page.locator("#total-val").textContent(), /28,00/);
   await page.getByRole("button", { name: "Remover Água mineral do pedido", exact: true }).click();
-  await page.locator('[data-category="Todas"]').click();
   await page.screenshot({ path: join(artifacts, "02-venda-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await checkOverflow();
@@ -210,33 +213,36 @@ try {
   assert.match(await page.locator("#edit-preco-label").textContent(), /quilo/);
   await page.locator('#modal-edit [data-close="modal-edit"]').last().click();
   await page.getByRole("button", { name: "Nova venda", exact: true }).click();
-  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.locator("#btn-adicionar-peso").isDisabled(), true);
-  await page.locator("#peso-gramas").fill("0");
-  assert.equal(await page.locator("#btn-adicionar-peso").isDisabled(), true);
-  await page.locator("#peso-gramas").fill("350");
-  assert.match(await page.locator("#peso-total").textContent(), /17,50/);
-  await page.screenshot({ path: join(artifacts, "10-peso-celular.png"), fullPage: false });
+  const foodCard = page.locator(".product-weighed").filter({ hasText: "Comida por quilo" });
+  const inlineWeight = foodCard.locator("[data-inline-weight]");
+  const inlineAdd = foodCard.locator("[data-add-food]");
+  assert.equal(await inlineAdd.isDisabled(), true);
+  await inlineWeight.fill("0");
+  assert.equal(await inlineAdd.isDisabled(), true);
+  await inlineWeight.fill("350");
+  assert.match(await foodCard.locator("[data-inline-total]").textContent(), /17,50/);
+  assert.match(await page.locator("#total-val").textContent(), /0,00/);
+  await page.locator("#busca-produto").fill("pao d");
+  await page.locator("#busca-produto").fill("");
+  assert.equal(await inlineWeight.inputValue(), "350", "A busca não deve apagar o peso digitado.");
+  await page.screenshot({ path: join(artifacts, "10-peso-celular.png"), fullPage: true });
   await checkOverflow();
-  await page.locator("#btn-adicionar-peso").click();
+  await inlineAdd.click();
+  assert.equal(await page.locator("#modal-peso").isVisible(), false);
+  assert.equal(await inlineWeight.inputValue(), "");
   assert.match(await page.locator("#total-val").textContent(), /17,50/);
   await page.getByRole("button", { name: "Alterar peso de Comida por quilo", exact: true }).click();
   await page.locator("#peso-gramas").fill("500");
   await page.locator("#btn-adicionar-peso").click();
   assert.match(await page.locator("#total-val").textContent(), /25,00/);
-  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
-  await page.locator('[data-weight="1000"]').click();
-  assert.match(await page.locator("#peso-total").textContent(), /50,00/);
-  await page.locator("#peso-gramas").fill("350");
-  await page.locator("#btn-adicionar-peso").click();
+  await inlineWeight.fill("350");
+  await inlineAdd.click();
   await page.getByRole("button", { name: /Adicionar Água mineral ao pedido/ }).click();
   await page.getByRole("button", { name: /Adicionar Água mineral ao pedido/ }).click();
   assert.match(await page.locator("#total-val").textContent(), /48,50/);
   assert.equal(await page.locator(".order-item").count(), 3);
-  await page.getByRole("button", { name: /Adicionar Comida por quilo ao pedido/ }).click();
-  await page.locator("#peso-gramas").fill("750");
-  await page.locator('#modal-peso [data-close="modal-peso"]').last().click();
+  await inlineWeight.fill("750");
   assert.match(await page.locator("#total-val").textContent(), /48,50/);
   await page.getByRole("button", { name: "Finalizar venda", exact: true }).click();
   await page.getByRole("button", { name: "Pix", exact: true }).click();
@@ -266,13 +272,11 @@ try {
     Outros: [{ nome: "Embalagem importada", preco: 1 }],
   };
   const chooseJson = async (data) =>
-    page
-      .locator("#arquivo-produtos")
-      .setInputFiles({
-        name: "meus-produtos.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+    page.locator("#arquivo-produtos").setInputFiles({
+      name: "meus-produtos.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
   await chooseJson({ Comidas: [] });
   await page.locator("#import-file-error:not([hidden])").waitFor();
   assert.equal(await page.locator(".inventory-row").count(), beforeImport);
@@ -304,11 +308,19 @@ try {
     for (const screen of ["caixa", "produtos", "vendas", "relatorio"]) {
       await page.locator("[data-screen=" + screen + "]").click();
       await checkOverflow();
+      if (screen === "caixa") {
+        const bebidas = await page.locator('[data-catalog="Bebidas"]').boundingBox();
+        const comidas = await page.locator('[data-catalog="Comidas"]').boundingBox();
+        assert.ok(
+          bebidas.x + bebidas.width <= comidas.x,
+          "As colunas devem manter esquerda e direita.",
+        );
+      }
     }
   }
   assert.deepEqual(errors, [], "Erros JavaScript no navegador");
   console.log(
-    "Interface OK: cadastro, busca, categorias, venda sem duplicação, histórico, resumo, edição, erros recuperáveis, peso em gramas, porções separadas e importação JSON sem duplicatas.",
+    "Interface OK: bebidas à esquerda, comidas à direita, peso digitado antes de adicionar, busca preservando o peso, venda sem duplicação, histórico, resumo, edição e importação JSON.",
   );
   console.log("Sem rolagem horizontal em 320, 390, 768 e 1440 pixels.");
   console.log("Capturas: " + artifacts);

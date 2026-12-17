@@ -1674,6 +1674,253 @@
       .import-category li span:last-child {
         white-space: nowrap;
       }
+      .catalog-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .catalog-split > .empty,
+      .catalog-split > .loading,
+      .catalog-split > .load-error {
+        grid-column: 1/-1;
+      }
+      .catalog-section {
+        min-width: 0;
+      }
+      .catalog-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        padding-bottom: 15px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .catalog-heading h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 17px;
+      }
+      .catalog-heading h3 .icon {
+        width: 21px;
+        height: 21px;
+        color: var(--accent);
+      }
+      .catalog-heading p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .catalog-heading .count {
+        font-size: 11px;
+        padding: 3px 7px;
+      }
+      .catalog-items {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .catalog-items .product {
+        min-height: 112px;
+        padding: 16px;
+      }
+      .catalog-items .product-name {
+        font-size: 15px;
+      }
+      .catalog-items .product-price {
+        font-size: 17px;
+      }
+      .catalog-items .product-weighed {
+        cursor: default;
+      }
+      .catalog-items .product-weighed:hover {
+        transform: none;
+        background: var(--raised);
+        border-color: var(--line);
+      }
+      .food-card-heading {
+        margin-bottom: 14px;
+      }
+      .food-card-heading .product-name {
+        margin: 0 0 5px;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .food-price {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .food-form {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+      }
+      .food-form > label {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .inline-weight-field {
+        position: relative;
+      }
+      .inline-weight-field input {
+        padding: 10px 30px 10px 12px;
+        min-height: 44px;
+        font-size: 18px;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .inline-weight-field input::-webkit-inner-spin-button {
+        appearance: none;
+      }
+      .inline-weight-field > span {
+        position: absolute;
+        right: 12px;
+        top: 11px;
+        color: var(--muted);
+        font-size: 14px;
+        pointer-events: none;
+      }
+      .food-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .food-total output {
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .food-form .btn {
+        min-height: 44px;
+        padding: 10px 8px;
+        font-size: 13px;
+        gap: 5px;
+      }
+      .food-form .btn .icon {
+        width: 16px;
+        height: 16px;
+      }
+      .catalog-other {
+        grid-column: 1/-1;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+      }
+      .catalog-other .catalog-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .catalog-empty {
+        padding: 22px 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .catalog-empty .btn {
+        font-size: 12px;
+        margin-top: 14px;
+        padding: 9px 10px;
+        min-height: 42px;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .catalog-empty .btn .icon {
+        width: 16px;
+        height: 16px;
+      }
+      @media (max-width: 1100px) {
+        .catalog-split {
+          gap: 16px;
+        }
+        .catalog-items .product {
+          padding: 12px;
+        }
+        .catalog-heading h3 {
+          font-size: 16px;
+        }
+        .food-form .btn {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 700px) {
+        .catalog-split {
+          gap: 14px;
+        }
+        .catalog-heading h3 {
+          font-size: 15px;
+          gap: 5px;
+        }
+        .catalog-heading h3 .icon {
+          width: 18px;
+        }
+        .catalog-heading p {
+          font-size: 11px;
+        }
+        .catalog-items .product-name {
+          font-size: 14px;
+        }
+        .catalog-empty {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 380px) {
+        .catalog-split {
+          gap: 10px;
+        }
+        .catalog-heading h3 {
+          font-size: 14px;
+        }
+        .catalog-heading h3 .icon {
+          display: none;
+        }
+        .catalog-heading .count {
+          padding: 2px 5px;
+        }
+        .catalog-heading p {
+          font-size: 10px;
+        }
+        .catalog-items .product {
+          padding: 10px;
+        }
+        .catalog-items .product-price {
+          font-size: 15px;
+        }
+        .food-price {
+          font-size: 11px;
+        }
+        .food-total {
+          flex-wrap: wrap;
+        }
+        .food-total output {
+          font-size: 15px;
+        }
+        .food-form .btn {
+          padding: 10px 4px;
+          font-size: 12px;
+        }
+        .food-form .btn .icon {
+          display: none;
+        }
+        .catalog-empty .btn {
+          font-size: 11px;
+          padding: 8px;
+        }
+        .catalog-empty .btn .icon {
+          display: none;
+        }
+      }
+      .catalog-heading {
+        min-height: 66px;
+      }
+      @media (max-width: 700px) {
+        .catalog-heading {
+          min-height: 78px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1763,7 +2010,7 @@
         <div class="page-heading">
           <div>
             <h1 id="titulo-caixa">Nova venda</h1>
-            <p>Toque nos produtos. Para comida, digite o peso em gramas.</p>
+            <p>Bebidas à esquerda. Comidas à direita: digite os gramas antes de adicionar.</p>
           </div>
           <div class="today"><span class="dot"></span><span id="data-hoje"></span></div>
         </div>
@@ -1786,8 +2033,7 @@
                 autocomplete="off"
               />
             </div>
-            <div class="categories" id="tabs-cat" aria-label="Categorias"></div>
-            <div class="product-grid" id="grid-produtos">
+            <div class="catalog-split" id="grid-produtos">
               <div class="loading" role="status">
                 <span class="spinner"></span>Carregando produtos...
               </div>
@@ -2113,6 +2359,14 @@
           .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase();
       const porQuilo = (p) => p.categoria === "Comidas";
+      const pesosDigitados = new Map();
+      const lerGramas = (texto) =>
+        /^\d+$/.test(String(texto).trim()) &&
+        Number.isSafeInteger(Number(texto)) &&
+        Number(texto) > 0 &&
+        Number(texto) <= 1000000
+          ? Number(texto)
+          : null;
       const fmtGramas = (g) => Number(g).toLocaleString("pt-BR") + " g";
       const centavosItem = (item) => {
         const cents = Math.round(Number(item.preco) * 100);
@@ -2132,7 +2386,6 @@
         '<div class="loading" role="status"><span class="spinner"></span>' + esc(texto) + "</div>";
       let produtos = [],
         pedido = [],
-        categoriaAtiva = "Todas",
         filtroAtual = "hoje",
         telaAtual = "caixa";
       let pagamento = "",
@@ -2316,6 +2569,8 @@
       }
       function mostrarTela(tela, focar = false) {
         telaAtual = tela;
+        clearTimeout(toastTimer);
+        $("toast").classList.remove("show");
         document
           .querySelectorAll("main > section")
           .forEach((el) => (el.hidden = el.id !== "screen-" + tela));
@@ -2341,8 +2596,6 @@
           const lista = await api("produtos");
           if (request !== produtosRequest) return;
           produtos = lista;
-          if (categoriaAtiva !== "Todas" && !produtos.some((p) => p.categoria === categoriaAtiva))
-            categoriaAtiva = "Todas";
           renderTabs();
           renderGrid();
           renderListaProdutos();
@@ -2354,71 +2607,160 @@
         }
       }
       function renderTabs() {
-        const cats = ["Todas", ...new Set(produtos.map((p) => p.categoria))];
-        $("tabs-cat").innerHTML = cats
-          .map(
-            (cat) =>
-              '<button class="chip' +
-              (cat === categoriaAtiva ? " ativo" : "") +
-              '" data-category="' +
-              esc(cat) +
-              '" aria-pressed="' +
-              (cat === categoriaAtiva) +
-              '">' +
-              esc(cat === "Todas" ? "Todos" : cat) +
-              "</button>",
-          )
-          .join("");
         $("prod-count").textContent =
           produtos.length + (produtos.length === 1 ? " produto" : " produtos");
       }
+      function cardProduto(p) {
+        const id = esc(p.id),
+          nome = esc(p.nome),
+          preco = esc(fmt(p.preco));
+        if (!porQuilo(p))
+          return (
+            '<button class="product product-unit" data-product-id="' +
+            id +
+            '" aria-label="Adicionar ' +
+            nome +
+            " ao pedido, " +
+            preco +
+            '"><span class="product-name">' +
+            nome +
+            '</span><span class="product-bottom"><span class="product-price money">' +
+            preco +
+            '</span><span class="add-icon">' +
+            icone("plus") +
+            "</span></span></button>"
+          );
+        const texto = pesosDigitados.get(String(p.id)) || "",
+          gramas = lerGramas(texto);
+        const total = fmt(
+          gramas === null
+            ? 0
+            : centavosItem({ preco: Number(p.preco), peso_gramas: gramas, qty: 1 }) / 100,
+        );
+        return (
+          '<article class="product product-weighed" data-food-id="' +
+          id +
+          '" aria-label="' +
+          nome +
+          ', preço por quilo"><div class="food-card-heading"><h4 class="product-name">' +
+          nome +
+          '</h4><span class="food-price money">' +
+          preco +
+          '/kg</span></div><form class="food-form" data-inline-food="' +
+          id +
+          '"><label for="peso-produto-' +
+          id +
+          '">Peso em gramas</label><div class="inline-weight-field"><input type="number" id="peso-produto-' +
+          id +
+          '" data-inline-weight="' +
+          id +
+          '" value="' +
+          esc(texto) +
+          '" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Ex.: 350" aria-label="Peso de ' +
+          nome +
+          ' em gramas" required><span aria-hidden="true">g</span></div><div class="food-total"><span>Valor</span><output class="money" data-inline-total="' +
+          id +
+          '" aria-live="polite">' +
+          esc(total) +
+          '</output></div><button type="submit" class="btn btn-primary btn-block" data-add-food="' +
+          id +
+          '" aria-label="Adicionar ' +
+          nome +
+          ' ao pedido" ' +
+          (gramas === null ? "disabled" : "") +
+          ">" +
+          icone("plus") +
+          "Adicionar</button></form></article>"
+        );
+      }
       function renderGrid() {
         const busca = normalizar($("busca-produto").value.trim());
-        const lista = produtos.filter(
-          (p) =>
-            (categoriaAtiva === "Todas" || p.categoria === categoriaAtiva) &&
-            normalizar(p.nome).includes(busca),
-        );
-        if (!produtos.length) {
-          $("grid-produtos").innerHTML =
-            '<div class="empty"><div class="empty-illustration">' +
-            icone("box") +
-            '</div><h3>Seu primeiro produto começa aqui</h3><p>Cadastre o que você vende para começar a usar o caixa.</p><button class="btn btn-primary" data-first-product>' +
-            icone("plus") +
-            "Cadastrar primeiro produto</button></div>";
-          return;
-        }
-        if (!lista.length) {
+        const lista = produtos.filter((p) => normalizar(p.nome).includes(busca));
+        if (produtos.length && !lista.length) {
           $("grid-produtos").innerHTML =
             '<div class="empty"><div class="empty-illustration">' +
             icone("search") +
-            '</div><h3>Nenhum produto encontrado</h3><p>Tente outro nome ou escolha outra categoria.</p><button class="btn btn-secondary" data-clear-search>Mostrar todos os produtos</button></div>';
+            '</div><h3>Nenhum produto encontrado</h3><p>Tente buscar por outro nome.</p><button class="btn btn-secondary" data-clear-search>Mostrar todos os produtos</button></div>';
           return;
         }
-        $("grid-produtos").innerHTML = lista
-          .map(
-            (p) =>
-              '<button class="product" data-product-id="' +
-              esc(p.id) +
-              '" aria-label="Adicionar ' +
-              esc(p.nome) +
-              " ao pedido, " +
-              esc(fmt(p.preco)) +
-              (porQuilo(p) ? " por quilo" : "") +
-              '"><span class="product-top"><span class="product-icon">' +
-              icone(categoriaIcone(p.categoria)) +
-              '</span><span class="product-category">' +
-              esc(p.categoria) +
-              '</span></span><span class="product-name">' +
-              esc(p.nome) +
-              '</span><span class="product-bottom"><span class="product-price money">' +
-              esc(fmt(p.preco)) +
-              (porQuilo(p) ? '<small class="price-unit">por kg</small>' : "") +
-              '</span><span class="add-icon">' +
+        function coluna(categoria, subtitulo, icon) {
+          const itens = lista.filter((p) => p.categoria === categoria);
+          const vazio = busca
+            ? "<p>Nenhum resultado nesta categoria.</p>"
+            : "<p>" +
+              (categoria === "Bebidas"
+                ? "Cadastre as bebidas que você vende."
+                : "Cadastre as comidas com o preço por kg.") +
+              '</p><button class="btn btn-secondary" data-first-product data-initial-category="' +
+              categoria +
+              '">' +
               icone("plus") +
-              "</span></span></button>",
-          )
-          .join("");
+              (categoria === "Bebidas" ? "Cadastrar bebida" : "Cadastrar comida") +
+              "</button>";
+          return (
+            '<section class="catalog-section" data-catalog="' +
+            categoria +
+            '" aria-label="' +
+            categoria +
+            '"><div class="catalog-heading"><div><h3>' +
+            icone(icon) +
+            categoria +
+            "</h3><p>" +
+            subtitulo +
+            '</p></div><span class="count">' +
+            itens.length +
+            '</span></div><div class="catalog-items">' +
+            (itens.length
+              ? itens.map(cardProduto).join("")
+              : '<div class="catalog-empty">' + vazio + "</div>") +
+            "</div></section>"
+          );
+        }
+        let html =
+          coluna("Bebidas", "Toque para adicionar.", "bottle") +
+          coluna("Comidas", "Informe o peso e adicione.", "plate");
+        const outros = lista.filter((p) => p.categoria !== "Bebidas" && p.categoria !== "Comidas");
+        if (outros.length)
+          html +=
+            '<section class="catalog-section catalog-other" data-catalog="Outros" aria-label="Outros produtos"><div class="catalog-heading"><div><h3>' +
+            icone("box") +
+            'Outros</h3><p>Outros produtos vendidos por unidade.</p></div><span class="count">' +
+            outros.length +
+            '</span></div><div class="catalog-items">' +
+            outros.map(cardProduto).join("") +
+            "</div></section>";
+        $("grid-produtos").innerHTML = html;
+      }
+      function atualizarPesoInline(input) {
+        const id = String(input.dataset.inlineWeight),
+          p = produtos.find((p) => String(p.id) === id);
+        if (!p) return;
+        pesosDigitados.set(id, input.value);
+        const g = lerGramas(input.value),
+          card = input.closest(".product-weighed");
+        card.querySelector("[data-add-food]").disabled = g === null;
+        card.querySelector("[data-inline-total]").textContent = fmt(
+          g === null ? 0 : centavosItem({ preco: Number(p.preco), peso_gramas: g, qty: 1 }) / 100,
+        );
+        input.setAttribute("aria-invalid", String(input.value !== "" && g === null));
+      }
+      function adicionarComidaInline(event) {
+        const form = event.target.closest("form[data-inline-food]");
+        if (!form) return;
+        event.preventDefault();
+        const input = form.querySelector("[data-inline-weight]"),
+          g = lerGramas(input.value);
+        const p = produtos.find((p) => String(p.id) === form.dataset.inlineFood);
+        if (g === null || !p) {
+          input.focus();
+          return;
+        }
+        pedido.push({ id: p.id, nome: p.nome, preco: Number(p.preco), qty: 1, peso_gramas: g });
+        pesosDigitados.delete(String(p.id));
+        input.value = "";
+        atualizarPesoInline(input);
+        renderPedido();
+        toast(fmtGramas(g) + " de " + p.nome + " adicionados ao pedido.");
       }
       function adicionarItem(id) {
         const produto = produtos.find((p) => String(p.id) === String(id));
@@ -2454,7 +2796,7 @@
         const input = $("peso-gramas"),
           texto = input.value.trim(),
           g = Number(texto);
-        const valido = /^\d+$/.test(texto) && Number.isSafeInteger(g) && g > 0 && g <= 1000000;
+        const valido = lerGramas(texto) !== null;
         $("btn-adicionar-peso").disabled = !valido;
         $("peso-total").textContent = fmt(
           valido ? centavosItem({ ...itemPesado, peso_gramas: g }) / 100 : 0,
@@ -2912,11 +3254,12 @@
         const btn = event.target.closest("button");
         if (!btn || btn.disabled) return;
         if (btn.dataset.screen) mostrarTela(btn.dataset.screen);
-        else if (btn.hasAttribute("data-first-product")) mostrarTela("produtos", true);
-        else if (btn.dataset.category) {
-          categoriaAtiva = btn.dataset.category;
-          renderTabs();
-          renderGrid();
+        else if (btn.hasAttribute("data-first-product")) {
+          mostrarTela("produtos", true);
+          if (btn.dataset.initialCategory) {
+            $("np-cat").value = btn.dataset.initialCategory;
+            atualizarRotuloPreco("np");
+          }
         } else if (btn.dataset.productId) adicionarItem(btn.dataset.productId);
         else if (btn.hasAttribute("data-edit-weight")) {
           const index = Number(btn.dataset.editWeight);
@@ -2947,7 +3290,6 @@
         else if (btn.dataset.deleteSale) excluirVenda(btn.dataset.deleteSale);
         else if (btn.hasAttribute("data-clear-search")) {
           $("busca-produto").value = "";
-          categoriaAtiva = "Todas";
           renderTabs();
           renderGrid();
         } else if (btn.dataset.retry) {
@@ -2957,6 +3299,10 @@
         }
       });
       $("busca-produto").addEventListener("input", renderGrid);
+      $("grid-produtos").addEventListener("input", (event) => {
+        if (event.target.matches("[data-inline-weight]")) atualizarPesoInline(event.target);
+      });
+      $("grid-produtos").addEventListener("submit", adicionarComidaInline);
       $("busca-cadastro").addEventListener("input", renderListaProdutos);
       $("form-produto").addEventListener("submit", (event) => salvarProduto(event));
       $("form-edit").addEventListener("submit", (event) => salvarProduto(event, true));

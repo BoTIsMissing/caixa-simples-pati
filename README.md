@@ -5,7 +5,7 @@ O sistema mantém a interface em HTML e a API em PHP. Em produção, os dados fi
 ## Usar o caixa
 
 1. Em **Produtos**, cadastre o nome, o preço (por exemplo, `12,50`) e a categoria. Em **Comidas**, o preço é o de **1 kg**; Bebidas e Outros usam preço por unidade.
-2. Em **Nova venda**, toque nos produtos para montar o pedido. Para comidas, informe o peso em **gramas**, sem o prato: o valor aparece antes de adicionar. Por exemplo, `350 g` de uma comida a `R$ 50,00/kg` custa `R$ 17,50`. Use **Alterar peso** para corrigir uma porção ou `+` e `−` para alterar unidades de bebidas e outros produtos.
+2. Em **Nova venda**, as **Bebidas ficam à esquerda** e as **Comidas à direita**. Toque na bebida para adicionar. Na comida, digite o peso em **gramas** no próprio cartão, confira o valor e toque em **Adicionar**. Só digitar o peso não acrescenta a comida ao pedido. Por exemplo, `350 g` de uma comida a `R$ 50,00/kg` custa `R$ 17,50`. Use **Alterar peso** para corrigir uma porção ou `+` e `−` para alterar unidades de bebidas e outros produtos. Os itens de **Outros** aparecem abaixo das duas colunas.
 3. Toque em **Finalizar venda**, escolha como o pagamento foi recebido e toque em **Registrar venda**.
 4. Confira as vendas em **Vendas** e os totais do dia em **Resumo**.
 
